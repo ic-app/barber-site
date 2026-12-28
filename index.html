@@ -3,116 +3,147 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#171817">
-  <meta name="description" content="TOVERY, votre barber shop à Limete Résidentiel, Kinshasa. Appelez-nous pour réserver votre coupe ou votre soin.">
-  <title>TOVERY — Barber shop à Limete, Kinshasa</title>
+  <meta name="theme-color" content="#090909">
+  <meta name="description" content="TOVERY, barber shop à Limete Résidentiel, Kinshasa. Coupe, barbe et soins — une expérience soignée, en noir et blanc.">
+  <title>TOVERY — Barber shop, Limete Kinshasa</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
   <script src="script.js" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#contenu">Aller au contenu</a>
-  <header class="site-header">
-    <a class="brand" href="#accueil" aria-label="Tovery, accueil">
-      <span class="brand-mark" aria-hidden="true">T<span>.</span></span>
-      <span class="brand-name">TOVERY</span>
+  <header class="topbar">
+    <a class="wordmark" href="#accueil" aria-label="Tovery, accueil">
+      <span class="wordmark-symbol" aria-hidden="true">T<span>.</span></span>
+      <span class="wordmark-name">TOVERY<span>BARBER SHOP · KINSHASA</span></span>
     </a>
     <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="navigation" aria-label="Ouvrir le menu">
       <span></span><span></span>
     </button>
-    <nav class="navigation" id="navigation" aria-label="Navigation principale">
-      <a href="#prestations">Prestations</a>
-      <a href="#atelier">L’atelier</a>
-      <a href="#avis">Avis</a>
-      <a class="nav-cta" href="#contact">Appeler pour réserver <span aria-hidden="true">↗</span></a>
+    <nav id="navigation" class="nav" aria-label="Navigation principale">
+      <a href="#maison">La maison</a>
+      <a href="#services">Services</a>
+      <a href="#galerie">Galerie</a>
+      <a href="#visite">Nous trouver</a>
+      <a class="nav-call" href="tel:+243991254990">Réserver <span aria-hidden="true">↗</span></a>
     </nav>
   </header>
 
   <main id="contenu">
-    <section class="hero section-wrap" id="accueil">
+    <section class="hero" id="accueil">
+      <div class="hero-backdrop" aria-hidden="true"></div>
       <div class="hero-copy">
-        <p class="eyebrow"><span class="eyebrow-line"></span> BARBER SHOP · LIMETE, KINSHASA</p>
-        <h1>Le style,<br>au <em>millimètre.</em></h1>
-        <p class="hero-text">Une coupe précise. Un accueil sans chichi. Et ce petit moment rien qu’à vous.</p>
-        <div class="hero-actions">
-          <a class="button button-gold" href="tel:+243991254990">Appeler pour réserver <span aria-hidden="true">↗</span></a>
-          <a class="text-link" href="#prestations">Voir les prestations <span aria-hidden="true">↓</span></a>
+        <p class="eyebrow reveal"><span></span> LIMETE RÉSIDENTIEL · KINSHASA</p>
+        <h1 class="reveal">L’allure<br>se <em>travaille.</em></h1>
+        <p class="hero-lead reveal">Un geste précis. Une présence affirmée.<br>Bienvenue chez Tovery.</p>
+        <div class="hero-actions reveal">
+          <a class="button button-light" href="tel:+243991254990">Réserver par téléphone <span aria-hidden="true">↗</span></a>
+          <a class="quiet-link" href="#services">Explorer la maison <span aria-hidden="true">↓</span></a>
         </div>
-        <div class="hero-note"><span class="status-dot"></span> Sur rendez-vous et sans attente inutile</div>
+        <div class="hero-index reveal"><b>01</b><span></span> <span>LE SOIN DU DÉTAIL</span></div>
       </div>
-      <div class="hero-art" aria-label="Illustration graphique d’un fauteuil de barbier" role="img">
-        <div class="art-ring ring-one"></div>
-        <div class="art-ring ring-two"></div>
-        <div class="art-sun"></div>
-        <div class="chair">
-          <div class="chair-head"></div><div class="chair-back"></div><div class="chair-seat"></div>
-          <div class="chair-arm arm-left"></div><div class="chair-arm arm-right"></div>
-          <div class="chair-post"></div><div class="chair-foot"></div>
+      <div class="hero-visual reveal" data-tilt>
+        <div class="hero-photo">
+          <img src="https://images.unsplash.com/photo-1590571420194-66d9c0cf4475?auto=format&amp;fit=crop&amp;fm=jpg&amp;ixlib=rb-4.1.0&amp;q=85&amp;w=1900" alt="Barbier concentré en train de réaliser une coupe précise" fetchpriority="high">
+          <div class="photo-shade"></div>
+          <span class="photo-side">PRECISION · CRAFT · TO VERY</span>
+          <div class="photo-caption"><span>LE GESTE JUSTE</span><span>01 — 03</span></div>
         </div>
-        <div class="art-caption"><span>01 / 03</span><span>LE GESTE JUSTE</span></div>
-        <span class="hero-stamp">EST.<br><b>2018</b></span>
+        <div class="hero-orbit orbit-one"></div>
+        <div class="hero-orbit orbit-two"></div>
+        <div class="hero-seal"><span>EST.</span><b>T</b><span>BARBER</span></div>
+        <div class="hero-card">
+          <span class="hero-card-label">VOTRE BARBER À LIMETE</span>
+          <strong>Tovery</strong>
+          <span class="hero-card-place">12e Rue · Kinshasa</span>
+        </div>
       </div>
-      <div class="hero-bottom"><span>COUPES · BARBE · SOIN</span><span>PRENEZ LE TEMPS</span></div>
+      <div class="hero-foot"><span>COUPE&nbsp;&nbsp; / &nbsp;&nbsp;BARBE&nbsp;&nbsp; / &nbsp;&nbsp;SOIN</span><a href="#maison">DÉFILER POUR DÉCOUVRIR <span aria-hidden="true">↓</span></a></div>
     </section>
 
-    <section class="intro section-wrap" id="atelier">
-      <p class="eyebrow">L’ATELIER</p>
-      <div class="intro-grid">
-        <h2>Un bon barber,<br>ça change <em>tout.</em></h2>
-        <div class="intro-copy">
-          <p>Chez Tovery, on prend le temps de comprendre votre style avant de sortir les ciseaux. Des gestes maîtrisés, des produits choisis avec soin et une ambiance où l’on se sent bien.</p>
-          <a class="text-link" href="#contact">Passez nous voir <span aria-hidden="true">↗</span></a>
-        </div>
+    <section class="manifesto section-shell" id="maison">
+      <div class="manifesto-mark reveal">T<span>.</span></div>
+      <div class="manifesto-copy reveal">
+        <p class="eyebrow eyebrow-dark"><span></span> LA MAISON TOVERY</p>
+        <h2>Votre style mérite<br><em>du caractère.</em></h2>
+        <p>Tovery est un espace dédié au soin et à l’allure. On prend le temps de vous écouter, de comprendre votre style et de travailler chaque finition avec précision.</p>
+        <a class="underlined-link" href="#visite">Rencontrer Tovery <span aria-hidden="true">↗</span></a>
       </div>
-      <div class="values">
-        <article><span class="value-number">01</span><h3>À votre image</h3><p>On écoute, on conseille, puis on taille. Votre style reste le vôtre.</p></article>
-        <article><span class="value-number">02</span><h3>Le souci du détail</h3><p>Contours nets, finitions propres : chaque détail compte.</p></article>
-        <article><span class="value-number">03</span><h3>Un vrai moment</h3><p>Installez-vous, soufflez un peu. Ici, on ne regarde pas l’horloge.</p></article>
+      <div class="manifesto-note reveal"><span class="note-rule"></span><p>La différence<br>est dans le détail.</p><span>NOTRE SIGNATURE</span></div>
+    </section>
+
+    <section class="services section-shell" id="services">
+      <div class="section-top reveal">
+        <div><p class="eyebrow eyebrow-dark"><span></span> LE MENU</p><h2>Les essentiels.<br><em>À votre façon.</em></h2></div>
+        <p class="section-intro">Des gestes maîtrisés, une attention complète. Les tarifs se demandent directement au salon.</p>
+      </div>
+      <div class="service-grid">
+        <article class="service-card reveal" data-tilt>
+          <span class="service-count">01 / SIGNATURE</span><span class="service-symbol" aria-hidden="true">✳</span>
+          <h3>La coupe</h3><p>Diagnostic, coupe et coiffage selon votre style.</p>
+          <div class="service-bottom"><span>LE CLASSIQUE, TRAVAILLÉ À VOTRE IMAGE</span><b>Sur demande</b></div>
+        </article>
+        <article class="service-card reveal" data-tilt>
+          <span class="service-count">02 / PRÉCISION</span><span class="service-symbol" aria-hidden="true">✳</span>
+          <h3>La barbe</h3><p>Contours nets, taille soignée et finitions précises.</p>
+          <div class="service-bottom"><span>LA LIGNE QUI CHANGE TOUT</span><b>Sur demande</b></div>
+        </article>
+        <article class="service-card reveal" data-tilt>
+          <span class="service-count">03 / COMPLET</span><span class="service-symbol" aria-hidden="true">✳</span>
+          <h3>Coupe &amp; barbe</h3><p>Une mise en forme complète, pensée comme un tout.</p>
+          <div class="service-bottom"><span>UN LOOK, UNE SIGNATURE</span><b>Sur demande</b></div>
+        </article>
       </div>
     </section>
 
-    <section class="services" id="prestations">
-      <div class="section-wrap services-inner">
-        <div class="section-heading">
-          <div><p class="eyebrow">À LA CARTE</p><h2>Les essentiels.<br><em>À votre style.</em></h2></div>
-          <p>Choisissez votre prestation, puis appelez-nous pour connaître le tarif.</p>
-        </div>
-        <div class="service-list">
-          <article class="service-row"><span class="service-index">01</span><div><h3>La coupe</h3><p>Diagnostic, coupe et coiffage</p></div><strong>Sur demande</strong></article>
-          <article class="service-row"><span class="service-index">02</span><div><h3>La taille de barbe</h3><p>Traçage, taille et serviette chaude</p></div><strong>Sur demande</strong></article>
-          <article class="service-row"><span class="service-index">03</span><div><h3>Le combo</h3><p>Coupe et barbe, le classique complet</p></div><strong>Sur demande</strong></article>
-          <article class="service-row"><span class="service-index">04</span><div><h3>Le rasage traditionnel</h3><p>Rasage à l’ancienne et soin apaisant</p></div><strong>Sur demande</strong></article>
-        </div>
-        <p class="price-note">Appelez Tovery au 099 125 4990 pour connaître les tarifs.</p>
+    <section class="gallery" id="galerie">
+      <div class="gallery-heading section-shell reveal">
+        <div><p class="eyebrow"><span></span> L’UNIVERS TOVERY</p><h2>Le geste.<br><em>L’atmosphère.</em></h2></div>
+        <p>Une maison de caractère, au rythme de Kinshasa.</p>
       </div>
+      <div class="gallery-stage">
+        <figure class="gallery-photo gallery-photo-main reveal" data-tilt>
+          <img src="https://images.unsplash.com/photo-1588349297539-6915a426001e?auto=format&amp;fit=crop&amp;fm=jpg&amp;ixlib=rb-4.1.0&amp;q=85&amp;w=1500" alt="Le barbier travaille aux ciseaux avec soin" loading="lazy">
+          <figcaption><span>01</span> PRÉCISION DANS CHAQUE GESTE</figcaption>
+        </figure>
+        <figure class="gallery-photo gallery-photo-side reveal" data-tilt>
+          <img src="https://images.unsplash.com/photo-1635531955929-91958b3b33ea?auto=format&amp;fit=crop&amp;fm=jpg&amp;ixlib=rb-4.1.0&amp;q=85&amp;w=1300" alt="Fauteuils et postes de travail dans un barber shop" loading="lazy">
+          <figcaption><span>02</span> UN ESPACE FAIT POUR VOUS</figcaption>
+        </figure>
+        <div class="gallery-index" aria-hidden="true">TOVERY — KINSHASA</div>
+      </div>
+      <p class="image-note section-shell">Photos d’ambiance externes — en attendant les photos du salon Tovery.</p>
     </section>
 
-    <section class="quote section-wrap" id="avis">
-      <span class="quote-mark" aria-hidden="true">✦</span>
-      <blockquote>La précision se voit. Le détail fait la différence.</blockquote>
-      <p>L’ESPRIT TOVERY · LIMETE, KINSHASA</p>
-    </section>
-
-    <section class="contact" id="contact">
-      <div class="section-wrap contact-inner">
-        <div><p class="eyebrow">ON SE VOIT BIENTÔT ?</p><h2>Votre prochain<br>bon look <em>commence ici.</em></h2><p class="contact-lead">Appelez-nous pour choisir votre créneau. Nous serons ravis de vous accueillir.</p></div>
-        <div class="contact-card">
-          <div class="contact-item"><span>ADRESSE</span><p>12e Rue, n° 672A<br>Limete Résidentiel, Kinshasa</p></div>
-          <div class="contact-item"><span>TÉLÉPHONE</span><p><a href="tel:+243991254990">099 125 4990</a></p></div>
-          <div class="contact-item"><span>HORAIRES</span><p>Lundi — Jeudi <b>07:30 — 20:30</b></p><p>Vendredi <b>07:30 — 21:30</b></p><p>Samedi <b>07:30 — 22:00</b></p><p>Dimanche <b>Fermé</b></p></div>
-          <a class="button button-gold" href="tel:+243991254990">Appeler Tovery pour réserver <span aria-hidden="true">↗</span></a>
-          <p class="contact-hint">Appel direct au 099 125 4990.</p>
+    <section class="visit section-shell" id="visite">
+      <div class="visit-copy reveal">
+        <p class="eyebrow eyebrow-dark"><span></span> À BIENTÔT CHEZ TOVERY</p>
+        <h2>Votre prochain<br>rendez-vous <em>commence ici.</em></h2>
+        <p>Retrouvez-nous à Limete Résidentiel. Un appel suffit pour réserver votre créneau.</p>
+        <a class="button button-dark" href="tel:+243991254990">Appeler le 099 125 4990 <span aria-hidden="true">↗</span></a>
+      </div>
+      <div class="visit-card reveal">
+        <div class="visit-card-top"><span class="visit-monogram">T<span>.</span></span><span>TO VERY<br>BARBER SHOP</span></div>
+        <div class="visit-detail"><span>ADRESSE</span><a href="https://www.google.com/maps/search/?api=1&amp;query=12e%20Rue%20672A%20Limete%20R%C3%A9sidentiel%20Kinshasa" target="_blank" rel="noreferrer">12e Rue, n° 672A<br>Limete Résidentiel, Kinshasa <span aria-hidden="true">↗</span></a></div>
+        <div class="visit-detail"><span>TÉLÉPHONE</span><a href="tel:+243991254990">099 125 4990 <span aria-hidden="true">↗</span></a></div>
+        <div class="visit-detail schedule">
+          <span>HORAIRES</span>
+          <p><b>Lundi — Jeudi</b><span>07:30 — 20:30</span></p>
+          <p><b>Vendredi</b><span>07:30 — 21:30</span></p>
+          <p><b>Samedi</b><span>07:30 — 22:00</span></p>
+          <p><b>Dimanche</b><span>Fermé</span></p>
         </div>
+        <div class="visit-card-foot"><span>SOIGNEUSEMENT FAIT À KINSHASA</span><span>© <span id="year"></span> TOVERY</span></div>
       </div>
     </section>
   </main>
 
-  <footer class="site-footer section-wrap">
-    <a class="brand" href="#accueil"><span class="brand-mark" aria-hidden="true">T<span>.</span></span><span class="brand-name">TOVERY</span></a>
-    <span>© <span id="year"></span> Tovery. Tous droits réservés.</span>
-    <a href="#accueil">Retour en haut ↑</a>
+  <footer class="footer">
+    <a class="wordmark" href="#accueil" aria-label="Tovery, retour à l’accueil"><span class="wordmark-symbol" aria-hidden="true">T<span>.</span></span><span class="wordmark-name">TOVERY<span>BARBER SHOP · KINSHASA</span></span></a>
+    <span class="footer-line">NOIR · BLANC · CARACTÈRE</span>
+    <a class="footer-top" href="#accueil">RETOUR EN HAUT ↑</a>
   </footer>
 </body>
 </html>
