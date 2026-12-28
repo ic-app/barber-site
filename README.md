@@ -1,30 +1,30 @@
 # Tovery — site vitrine
 
-Site vitrine responsive en français pour Tovery, barber shop à Limete Résidentiel, Kinshasa.
+Site vitrine responsive pour Tovery, barber shop à Limete Résidentiel, Kinshasa. Direction artistique monochrome, photographies externes et animations légères avec effets de profondeur 3D.
 
-## Informations intégrées
+## Contenu
 
-- Adresse : 12e Rue, n° 672A, Limete Résidentiel, Kinshasa.
-- Téléphone : 099 125 4990.
+- Accueil, présentation, services, galerie et coordonnées.
+- Appel direct au **099 125 4990** pour réserver.
 - Horaires : lundi–jeudi 07:30–20:30, vendredi 07:30–21:30, samedi 07:30–22:00, dimanche fermé.
-- Tarifs : affichés « Sur demande » jusqu’à confirmation.
+- Tarifs indiqués **Sur demande**.
 
 ## Fichiers
 
-- `index.html` : contenu, prestations, horaires et contact.
-- `styles.css` : mise en page responsive et identité visuelle.
-- `script.js` : menu mobile et année automatique dans le pied de page.
+- `index.html` : contenu et photos d’ambiance.
+- `styles.css` : identité noir et blanc, mise en page responsive, effets 3D et animations.
+- `script.js` : menu mobile, apparition au défilement, inclinaison 3D au pointeur et année automatique.
 
-Le site est statique : il ne nécessite ni serveur applicatif ni dépendance à installer. Les polices sont chargées depuis Google Fonts avec des polices de remplacement si le service n’est pas disponible.
+Le site est statique et ne nécessite pas de dépendances à installer. Les photos et polices sont chargées depuis Unsplash et Google Fonts. Les mouvements respectent le réglage système « réduire les animations ».
 
-## À confirmer avant publication
+## Avant la version définitive
 
-- Les services proposés et leurs tarifs.
-- Le lien Instagram ou les autres réseaux sociaux de Tovery.
-- Les photos du salon et les éventuels avis clients réels.
+Les photos sont des images d’ambiance externes, pas des photos du salon Tovery. Les remplacer par des photos réelles du salon et de l’équipe pour une présentation plus authentique. Confirmer également la liste des services.
 
-Le bouton d’appel lance directement le téléphone au 099 125 4990. Une réservation en ligne pourra être ajoutée si Tovery choisit un outil de réservation.
+## Sources photo
 
-## Publication
+- [Barber at Work — Unsplash](https://unsplash.com/photos/grayscale-photography-of-inside-barber-shop-IJneOmEkO2A)
+- [André Reis — Unsplash](https://unsplash.com/ja/@andrereispt)
+- Images servies par le CDN Unsplash. [Licence Unsplash](https://unsplash.com/license).
 
-Le site peut être publié avec GitHub Pages depuis la branche principale après revue et validation des informations affichées.
+Le site se publie automatiquement avec GitHub Pages quand un changement est fusionné dans `main`.
