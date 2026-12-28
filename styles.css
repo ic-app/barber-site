@@ -420,3 +420,28 @@ section[id] { scroll-margin-top: 100px; }
 @media (prefers-reduced-motion: reduce) {
   .copy-slide:first-child { opacity: .4; }
 }
+
+
+/* CTA de réservation mis en avant dans l’accueil. */
+.hero-actions .button-light {
+  min-height: 60px;
+  padding-inline: 27px;
+  gap: 18px;
+  color: #080808;
+  background: var(--gold, #d8b45f);
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: .06em;
+  box-shadow: 0 8px 28px rgba(216,180,95,.2);
+}
+.hero-actions .button-light:hover {
+  color: #080808;
+  background: var(--gold-light, #f0d991);
+}
+@media (max-width: 680px) {
+  .hero-actions .button-light {
+    min-height: 58px;
+    padding-inline: 22px;
+    font-size: 13px;
+  }
+}
