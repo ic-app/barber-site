@@ -349,3 +349,39 @@ a:focus-visible, button:focus-visible { outline: 2px solid currentColor; outline
 .service-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 @media (max-width: 900px) { .service-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 680px) { .service-grid { grid-template-columns: 1fr; } }
+
+
+/* Accueil centré avec les photos animées en arrière-plan. */
+.hero {
+  display: flex;
+  justify-content: center;
+  min-height: min(790px, calc(100vh - 82px));
+  padding: 96px 7.1vw 88px;
+}
+.hero-copy {
+  width: min(900px, 100%);
+  padding: 0;
+  text-align: center;
+}
+.copy-gallery { inset: -72px -10vw -60px; }
+.copy-gallery-shade {
+  background:
+    linear-gradient(90deg, rgba(8,8,8,.76), rgba(8,8,8,.7) 50%, rgba(8,8,8,.76)),
+    linear-gradient(0deg, rgba(8,8,8,.66), rgba(8,8,8,.34) 55%, rgba(8,8,8,.7));
+}
+.hero-copy .eyebrow { justify-content: center; }
+.hero h1 { font-size: clamp(64px, 9vw, 112px); }
+.hero h1 em { color: var(--gold, #d8b45f); }
+.hero-lead { margin-top: 24px; }
+.hero-actions { justify-content: center; margin-top: 27px; }
+.hero-index { justify-content: center; margin-top: 58px; }
+
+@media (max-width: 680px) {
+  .hero {
+    min-height: 650px;
+    padding: 88px 7% 76px;
+  }
+  .hero h1 { font-size: clamp(57px, 13vw, 84px); }
+  .copy-gallery { inset: -52px -8vw -42px; }
+  .hero-index { margin-top: 48px; }
+}
