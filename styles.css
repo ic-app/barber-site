@@ -205,3 +205,147 @@ a:focus-visible, button:focus-visible { outline: 2px solid currentColor; outline
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
   .js-ready .reveal { opacity: 1; transform: none; }
 }
+
+:root {
+  --gold: #d8b45f;
+  --gold-light: #f0d991;
+  --gold-dark: #9b7429;
+}
+.wordmark-logo {
+  width: 49px;
+  height: 49px;
+  display: block;
+  object-fit: cover;
+  border: 1px solid rgba(216,180,95,.74);
+  background: #050505;
+  box-shadow: 0 0 0 3px rgba(216,180,95,.08);
+  animation: logo-arrive .9s cubic-bezier(.2,.7,.2,1) both;
+  transition: transform .35s ease, box-shadow .35s ease;
+}
+.wordmark:hover .wordmark-logo {
+  transform: perspective(500px) rotateY(-12deg) translateY(-2px);
+  box-shadow: 0 0 0 5px rgba(216,180,95,.12), 0 8px 22px rgba(216,180,95,.13);
+}
+.hero-copy { isolation: isolate; }
+.copy-gallery {
+  position: absolute;
+  z-index: 0;
+  inset: -55px -34px -52px -7.9vw;
+  overflow: hidden;
+  pointer-events: none;
+  transform-style: preserve-3d;
+  background: #090909;
+}
+.copy-slide {
+  position: absolute;
+  inset: 0;
+  background-image: var(--image);
+  background-position: center;
+  background-size: cover;
+  filter: grayscale(1) contrast(1.1);
+  opacity: 0;
+  transform: perspective(950px) translate3d(-3%, 0, -110px) rotateY(-8deg) scale(1.14);
+  animation: copy-depth-cycle 21s ease-in-out infinite;
+  will-change: opacity, transform;
+}
+.copy-slide:nth-child(2) { animation-delay: 7s; }
+.copy-slide:nth-child(3) { animation-delay: 14s; }
+.copy-gallery-shade {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgba(8,8,8,.64), rgba(8,8,8,.69) 72%, rgba(8,8,8,.94)),
+    linear-gradient(0deg, rgba(8,8,8,.66), transparent 54%);
+}
+.hero-copy > :not(.copy-gallery) { position: relative; z-index: 2; }
+.hero-brand {
+  position: absolute;
+  z-index: 5;
+  top: 4%;
+  right: 1%;
+  width: clamp(82px, 10vw, 132px);
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: 1px solid rgba(240,217,145,.82);
+  border-radius: 50%;
+  background: #050505;
+  box-shadow: 0 10px 38px rgba(0,0,0,.5), 0 0 32px rgba(216,180,95,.12);
+  transform: perspective(850px) rotateY(-12deg) rotateX(4deg);
+  animation: brand-float 5s ease-in-out infinite;
+}
+.hero-brand img { width: 100%; height: 100%; display: block; object-fit: cover; }
+.visit-logo {
+  width: 62px;
+  height: 62px;
+  display: block;
+  object-fit: cover;
+  border: 1px solid rgba(216,180,95,.76);
+  background: #050505;
+  box-shadow: 0 0 24px rgba(216,180,95,.11);
+}
+.visit-card-top { border-bottom-color: rgba(216,180,95,.42); }
+.visit-card { border-top: 2px solid var(--gold-dark); }
+.eyebrow > span { background: var(--gold); }
+.hero h1 em { color: var(--gold-light); }
+.button-light { color: #090909; background: var(--gold); }
+.button-light:hover { color: #090909; background: var(--gold-light); }
+.quiet-link span, .nav-call span, .hero-foot a span { color: var(--gold-light); }
+.hero-index b { color: var(--gold-light); }
+.hero-index > span:first-of-type { background: var(--gold-dark); }
+.hero-photo::before { border-color: rgba(240,217,145,.62); }
+.photo-caption span:last-child { color: var(--gold-light); }
+.hero-orbit { border-color: rgba(216,180,95,.23); }
+.orbit-two { border-color: rgba(216,180,95,.1); }
+.hero-card { border-left: 2px solid var(--gold-dark); }
+.manifesto-mark { color: #d0b46f; text-shadow: 1px 1px 0 #72551c, 4px 8px 24px rgba(0,0,0,.1); }
+.manifesto-mark span { color: #806226; }
+.underlined-link { border-bottom-color: var(--gold-dark); }
+.underlined-link span { color: var(--gold-dark); }
+.services .eyebrow, .gallery-heading .eyebrow { color: var(--gold-dark); }
+.section-top h2 em, .gallery-heading h2 em, .visit h2 em { color: var(--gold-dark); }
+.service-card { border-color: rgba(155,116,41,.28); }
+.service-card:hover { box-shadow: 0 20px 50px rgba(85,62,14,.12); }
+.service-symbol { color: var(--gold-dark); }
+.service-bottom b { color: #7c5a1b; }
+.gallery-photo::after { border-color: rgba(240,217,145,.58); }
+.gallery-photo figcaption span { color: var(--gold-light); }
+.visit .eyebrow { color: var(--gold-dark); }
+.visit-card-top .visit-logo { border-color: var(--gold); }
+.visit-detail a span { color: var(--gold-light); }
+.visit-detail.schedule p b { color: var(--gold-light); }
+.footer-line { color: var(--gold); }
+.footer-top:hover { color: var(--gold-light); }
+@keyframes copy-depth-cycle {
+  0% { opacity: 0; transform: perspective(950px) translate3d(-3%, 0, -110px) rotateY(-8deg) scale(1.14); }
+  8%, 29% { opacity: .46; }
+  38% { opacity: 0; transform: perspective(950px) translate3d(2%, -1%, 20px) rotateY(5deg) scale(1.21); }
+  100% { opacity: 0; }
+}
+@keyframes brand-float {
+  0%,100% { transform: perspective(850px) rotateY(-12deg) rotateX(4deg) translateY(0); }
+  50% { transform: perspective(850px) rotateY(10deg) rotateX(-3deg) translateY(-9px); }
+}
+@keyframes logo-arrive {
+  from { opacity: 0; transform: perspective(600px) rotateY(-55deg) scale(.78); }
+  to { opacity: 1; transform: perspective(600px) rotateY(0) scale(1); }
+}
+@media (max-width: 680px) {
+  .wordmark-logo { width: 43px; height: 43px; }
+  .copy-gallery { inset: -43px -6vw -37px -7vw; }
+  .copy-gallery-shade {
+    background: linear-gradient(90deg, rgba(8,8,8,.66), rgba(8,8,8,.6)), linear-gradient(0deg, rgba(8,8,8,.72), transparent 75%);
+  }
+  .hero-brand { top: 2%; right: -1%; width: 78px; }
+  .visit-logo { width: 53px; height: 53px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .copy-slide { animation: none; opacity: 0; }
+  .copy-slide:first-child { opacity: .28; transform: none; }
+  .hero-brand { animation: none; transform: none; }
+  .wordmark-logo { animation: none; }
+}
+
+.service-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 900px) { .service-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 680px) { .service-grid { grid-template-columns: 1fr; } }
