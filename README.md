@@ -1,6 +1,6 @@
 # Tovery — site vitrine
 
-Site vitrine responsive pour Tovery, barber shop à Limete Résidentiel, Kinshasa. Direction artistique monochrome, photographies externes et animations légères avec effets de profondeur 3D.
+Site vitrine responsive pour Tovery, barber shop à Limete Résidentiel, Kinshasa. Identité noire et blanche rehaussée d’or, logo Tovery fourni, galerie photo en mouvement derrière le texte et animations 3D.
 
 ## Contenu
 
@@ -11,7 +11,8 @@ Site vitrine responsive pour Tovery, barber shop à Limete Résidentiel, Kinshas
 
 ## Fichiers
 
-- `index.html` : contenu et photos d’ambiance.
+- `index.html` : contenu, logo et photos d’ambiance.
+- `logo tovery.jpeg` : logo fourni par Tovery.
 - `styles.css` : identité noir et blanc, mise en page responsive, effets 3D et animations.
 - `script.js` : menu mobile, apparition au défilement, inclinaison 3D au pointeur et année automatique.
 
