@@ -345,3 +345,7 @@ a:focus-visible, button:focus-visible { outline: 2px solid currentColor; outline
   .hero-brand { animation: none; transform: none; }
   .wordmark-logo { animation: none; }
 }
+
+.service-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 900px) { .service-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 680px) { .service-grid { grid-template-columns: 1fr; } }
