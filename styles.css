@@ -29,7 +29,6 @@ a:focus-visible, button:focus-visible { outline: 2px solid currentColor; outline
 .nav a { transition: opacity .2s ease; }
 .nav a:hover { opacity: .65; }
 .nav .nav-call { padding: 13px 17px; border: 1px solid rgba(255,255,255,.65); }
-.nav-call span { margin-left: 17px; color: #aaa; font-size: 13px; }
 .menu-toggle { display: none; }
 .hero { min-height: min(790px, calc(100vh - 82px)); position: relative; display: grid; grid-template-columns: .9fr 1.1fr; align-items: center; gap: 2vw; overflow: hidden; padding: 70px 7.1vw 84px; color: var(--white); background: var(--black); }
 .hero-backdrop { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse at 69% 45%, #242424 0, transparent 40%), linear-gradient(100deg, #080808 10%, #0c0c0c 57%, #111 100%); }
@@ -487,3 +486,8 @@ section[id] { scroll-margin-top: 100px; }
   .nav > a { padding: 14px 0; }
   .nav .nav-call { margin-top: 8px; padding: 13px 15px; text-align: center; }
 }
+
+
+/* Le lien Réserver reste sans icône directionnelle. */
+.nav .nav-call::after,
+.nav .nav-call span { content: none !important; display: none !important; }
