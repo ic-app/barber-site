@@ -491,3 +491,9 @@ section[id] { scroll-margin-top: 100px; }
 /* Le lien Réserver reste sans icône directionnelle. */
 .nav .nav-call::after,
 .nav .nav-call span { content: none !important; display: none !important; }
+
+
+/* Police Arial appliquée à tous les textes du site. */
+html, body, body * {
+  font-family: Arial, Helvetica, sans-serif !important;
+}
