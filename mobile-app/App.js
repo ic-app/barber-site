@@ -22,7 +22,7 @@ function dayLabel(date) {
 }
 function getDays() {
   const result = [];
-  for (let i = 0; result.length < 14; i++) {
+  for (let i = 0; result.length < 21; i++) {
     const d = new Date();
     d.setDate(d.getDate() + i);
     result.push({ date: d, closed: d.getDay() === 0 });
