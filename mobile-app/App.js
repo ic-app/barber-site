@@ -318,6 +318,7 @@ export default function App() {
             <View style={s.tabs}>
               <Pressable onPress={() => setAdminView("dashboard")} style={[s.tab, adminView === "dashboard" && s.tabOn]}><Text style={[s.tabText, adminView === "dashboard" && s.tabTextOn]}>ACCUEIL</Text></Pressable>
               <Pressable onPress={() => setAdminView("calendar")} style={[s.tab, adminView === "calendar" && s.tabOn]}><Text style={[s.tabText, adminView === "calendar" && s.tabTextOn]}>AGENDA</Text></Pressable>
+              <Pressable onPress={() => setAdminView("photos")} style={[s.tab, adminView === "photos" && s.tabOn]}><Text style={[s.tabText, adminView === "photos" && s.tabTextOn]}>PHOTOS</Text></Pressable>
               <Pressable onPress={() => setAdminView("settings")} style={[s.tab, adminView === "settings" && s.tabOn]}><Text style={[s.tabText, adminView === "settings" && s.tabTextOn]}>RÉGLAGES</Text></Pressable>
             </View>
             {adminView === "dashboard" ? (
@@ -347,6 +348,31 @@ export default function App() {
                     {dayBookings.length === 0 ? <Text style={s.calendarEmpty}>{d.closed ? "Salon fermé" : "Aucun rendez-vous"}</Text> : dayBookings.map(item => <Text key={item.code} style={s.savedLine}>{item.time} · {item.name} · {item.service}</Text>)}
                   </View>;
                 })}
+              </>
+            ) : adminView === "photos" ? (
+              <>
+                <Text style={s.sectionTitle}>Publier une prestation</Text>
+                <Text style={s.helper}>Choisis une photo, donne-lui un nom et associe-la à un service. Elle sera ajoutée à la galerie client sur ce téléphone.</Text>
+                <Pressable style={s.button} onPress={pickGalleryPhoto}><Text style={s.buttonText}>{draftPhoto ? "CHOISIR UNE AUTRE PHOTO" : "CHOISIR UNE PHOTO DU TÉLÉPHONE"}</Text></Pressable>
+                {draftPhoto ? (
+                  <View style={s.photoDraft}>
+                    <Image source={{ uri: draftPhoto.uri }} style={s.photoPreview} resizeMode="cover" />
+                    <Text style={s.settingLabel}>Nom de la prestation</Text>
+                    <TextInput value={draftTitle} onChangeText={setDraftTitle} placeholder="Ex. Dégradé avec contours" placeholderTextColor="#777" style={s.input} />
+                    <Text style={s.settingLabel}>Associer au service</Text>
+                    <View style={s.serviceChoices}>{services.map(item => <Pressable key={item.id} onPress={() => setDraftService(item.id)} style={[s.serviceChoice, draftService === item.id && s.serviceChoiceOn]}><Text style={[s.serviceChoiceText, draftService === item.id && s.serviceChoiceTextOn]}>{item.name}</Text></Pressable>)}</View>
+                    <Pressable style={s.button} onPress={publishGalleryPhoto}><Text style={s.buttonText}>PUBLIER DANS LA GALERIE CLIENT</Text></Pressable>
+                  </View>
+                ) : null}
+                <Text style={[s.sectionTitle, { marginTop: 24 }]}>Photos visibles côté client ({publishedPhotos.length})</Text>
+                {publishedPhotos.map(item => (
+                  <View key={item.id} style={s.publishedPhotoCard}>
+                    <Image source={{ uri: item.uri }} style={s.publishedPhotoThumb} resizeMode="cover" />
+                    <View style={{ flex: 1 }}><Text style={s.serviceName}>{item.title}</Text><Text style={s.serviceMeta}>{services.find(entry => entry.id === item.service)?.name || "Service"}</Text></View>
+                    {item.userUploaded ? <Pressable onPress={() => removePublishedPhoto(item)} style={s.smallAction}><Text style={s.smallActionText}>RETIRER</Text></Pressable> : null}
+                  </View>
+                ))}
+                <View style={s.notice}><Text style={s.noticeText}>Mode démo local : cette publication n’est pas encore synchronisée sur les téléphones des autres clients.</Text></View>
               </>
             ) : (
               <>
