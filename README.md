@@ -19,6 +19,7 @@ Une démo Expo est disponible dans `mobile-app/`. Elle comprend maintenant :
 - le réglage local des services, tarifs, horaires, adresse et téléphone;
 - l’historique de réservation client, avec demande de changement ou annulation;
 - des boutons de démonstration pour le rappel client et le paiement mobile.
+- un accueil client avec photos, des cartes de services illustrées, une confirmation mise en valeur et un bouton pour préparer l’événement dans Google Calendar.
 
 Les réservations, les prix et les réglages sont enregistrés localement sur l’appareil. Ils ne sont pas partagés entre les téléphones. L’espace Tovery n’a pas encore de véritable authentification; les paiements et SMS/WhatsApp sont simulés. Avant une utilisation réelle, il faut connecter une base de données, un service de connexion admin, un opérateur de paiement mobile et un fournisseur SMS/WhatsApp. Ne pas saisir de clés secrètes dans l’application.
 
