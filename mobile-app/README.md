@@ -34,3 +34,8 @@ Le résultat Android est un APK installable qui place l’icône Tovery sur l’
 ## Mes réservations
 
 Après une réservation de démonstration, le client la retrouve dans l’onglet **Mes réservations** avec son code, son service, la date, l’heure et l’opérateur choisi. Les données sont gardées localement sur le même téléphone, même après fermeture de la démo. Ce reçu est une preuve de réservation de démonstration; le paiement est simulé et aucune preuve de paiement réelle n’est créée.
+
+
+## Espace Tovery
+
+L’onglet **Tovery** présente les rendez-vous actifs, le code client, les coordonnées et le moyen de paiement de démonstration. Le bouton **Marquer servi** conserve le rendez-vous dans l’historique et libère une place. Le tableau de bord de cette démo partage le stockage local du téléphone; l’application officielle devra synchroniser ces données avec un serveur.
