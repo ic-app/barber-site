@@ -16,7 +16,7 @@ npx expo start --tunnel
 
 5. Scanner le QR code avec Expo Go. Sur iPhone, ouvrir le QR avec l’appareil photo, puis choisir Expo Go.
 
-Le créneau « aujourd’hui » est indiqué complet dans la démo pour montrer le blocage automatique; les jours suivants proposent des horaires fictifs. Les tarifs du salon restent à définir.
+La démo commence avec 19 places occupées sur 20 aujourd’hui. Après la 20e réservation, la journée se bloque. Sur l’écran de confirmation, Tovery peut simuler la fin du service : une place est alors libérée. Les jours suivants proposent des horaires fictifs. Les tarifs du salon restent à définir.
 
 
 ## Installer comme une vraie application avec l’icône Tovery

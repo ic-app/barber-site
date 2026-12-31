@@ -2,6 +2,7 @@ import React, { useMemo, useState } from "react";
 import { SafeAreaView, ScrollView, StatusBar, StyleSheet, Text, Pressable, View, TextInput, Alert } from "react-native";
 
 const GOLD = "#d7b45a";
+const DAILY_CAPACITY = 20;
 const services = [
   { id: "coupe", name: "Coupe signature", duration: "30 min" },
   { id: "barbe", name: "Taille de barbe", duration: "20 min" },
@@ -19,7 +20,7 @@ function getDays() {
   for (let i = 0; result.length < 7; i++) {
     const d = new Date();
     d.setDate(d.getDate() + i);
-    if (d.getDay() !== 0) result.push({ date: d, full: i === 0 });
+    result.push({ date: d, closed: d.getDay() === 0 });
   }
   return result;
 }
@@ -27,7 +28,8 @@ function getDays() {
 export default function App() {
   const days = useMemo(getDays, []);
   const [service, setService] = useState("coupe");
-  const [day, setDay] = useState(days.findIndex(d => !d.full));
+  const [day, setDay] = useState(days.findIndex(d => !d.closed));
+  const [activeCounts, setActiveCounts] = useState(() => days.map((d, i) => i === 0 ? 19 : 0));
   const [time, setTime] = useState("");
   const [provider, setProvider] = useState("M-Pesa");
   const [name, setName] = useState("");
@@ -40,6 +42,11 @@ export default function App() {
       Alert.alert("Il manque une information", "Ajoute ton nom, ton numéro et choisis une heure.");
       return;
     }
+    if (activeCounts[day] >= DAILY_CAPACITY) {
+      Alert.alert("Créneau complet", "Les 20 places sont prises. Choisis un autre jour.");
+      return;
+    }
+    setActiveCounts(counts => counts.map((count, idx) => idx === day ? count + 1 : count));
     setCode("TOV-" + Math.floor(100000 + Math.random() * 900000));
     setConfirmed(true);
   }
@@ -47,6 +54,13 @@ export default function App() {
     setConfirmed(false);
     setTime("");
     setCode("");
+  }
+  function finishAppointment() {
+    setActiveCounts(counts => counts.map((count, idx) => idx === day ? Math.max(0, count - 1) : count));
+    setConfirmed(false);
+    setTime("");
+    setCode("");
+    Alert.alert("Place libérée", "Tovery a terminé ce rendez-vous. Une place est de nouveau disponible pour ce jour.");
   }
 
   return (
@@ -72,7 +86,8 @@ export default function App() {
               <Text style={s.receiptLine}>{provider} · paiement simulé</Text>
             </View>
             <View style={s.notice}><Text style={s.noticeText}>Aucun paiement réel n’a été effectué. La notification de Tovery et le SMS sont simulés dans cette démo.</Text></View>
-            <Pressable style={s.button} onPress={reset}><Text style={s.buttonText}>FAIRE UNE AUTRE RÉSERVATION</Text></Pressable>
+            <Pressable style={s.button} onPress={finishAppointment}><Text style={s.buttonText}>SIMULER LA FIN DU RENDEZ-VOUS</Text></Pressable>
+            <Text style={s.helper}>Tovery marque le service terminé pour libérer une place.</Text>
           </View>
         ) : (
           <>
@@ -90,12 +105,12 @@ export default function App() {
             ))}
 
             <View style={s.sectionHead}><Text style={s.sectionNo}>02</Text><Text style={s.sectionTitle}>Date et heure</Text></View>
-            <Text style={s.helper}>Aujourd’hui est complet dans cette démo. Réserve à partir du prochain jour ouvert.</Text>
+            <Text style={s.helper}>{activeCounts[day]}/20 places prises ce jour. À 20, la journée est complète. Tovery libère une place quand le rendez-vous est terminé.</Text>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.days}>
               {days.map((d, idx) => (
-                <Pressable disabled={d.full} key={idx} onPress={() => { setDay(idx); setTime(""); }} style={[s.day, day === idx && s.dayOn, d.full && s.dayFull]}>
+                <Pressable disabled={d.closed || activeCounts[idx] >= DAILY_CAPACITY} key={idx} onPress={() => { setDay(idx); setTime(""); }} style={[s.day, day === idx && s.dayOn, (d.closed || activeCounts[idx] >= DAILY_CAPACITY) && s.dayFull]}>
                   <Text style={[s.dayText, day === idx && s.dayTextOn]}>{dayLabel(d.date)}</Text>
-                  <Text style={[s.dayStatus, day === idx && s.dayTextOn]}>{d.full ? "COMPLET" : "OUVERT"}</Text>
+                  <Text style={[s.dayStatus, day === idx && s.dayTextOn]}>{d.closed ? "FERMÉ" : activeCounts[idx] >= DAILY_CAPACITY ? "COMPLET" : idx === 0 ? `${activeCounts[idx]}/20` : "OUVERT"}</Text>
                 </Pressable>
               ))}
             </ScrollView>
