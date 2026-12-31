@@ -66,7 +66,7 @@ export default function App() {
   const [draftPhoto, setDraftPhoto] = useState(null);
   const [draftTitle, setDraftTitle] = useState("");
   const [draftService, setDraftService] = useState("coupe_degrade");
-  const [prices, setPrices] =({ coupe_degrade: "", coupe_signature: "", coupe_barbe: "", barbe_sculptee: "", contours_precis: "", degrade_barbe: "", degrade_classique: "" });
+  const [prices, setPrices] = useState({ coupe_degrade: "", coupe_signature: "", coupe_barbe: "", barbe_sculptee: "", contours_precis: "", degrade_barbe: "", degrade_classique: "" });
   const [salonProfile, setSalonProfile] = useState({
     phone: "0991254990",
     address: "12e Rue, n° 672A, Limete Résidentiel, Kinshasa",
