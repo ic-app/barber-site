@@ -201,7 +201,7 @@ export default function App() {
 
   async function rescheduleClientBooking(item) {
     const selectedDay = days[rescheduleDayIndex];
-    const validTime = /^([01]\\d|2[0-3]):[0-5]\\d$/.test(rescheduleTime);
+    const validTime = /^([01]\d|2[0-3]):[0-5]\d$/.test(rescheduleTime);
     const today = selectedDay?.date.toDateString() === new Date().toDateString();
     if (!selectedDay || selectedDay.closed || !validTime || rescheduleTime < "07:30" || rescheduleTime > lastBookingTime(selectedDay.date) || (today && rescheduleTime <= new Date().toTimeString().slice(0, 5))) {
       Alert.alert("Heure non disponible", selectedDay ? "Saisis une heure valide entre 07:30 et " + lastBookingTime(selectedDay.date) + "." : "Choisis une date ouverte.");
@@ -234,7 +234,7 @@ export default function App() {
     } : booking);
     await saveReservations(next);
     setReservedSlots(slots => [...slots.filter(slot => slot !== oldKey), newKey]);
-    if (oldIndex >= 0 && oldIndex !== rescheduleDayIndex) {
+    if (oldIndex !== rescheduleDayIndex) {
       setActiveCounts(counts => counts.map((count, idx) => idx === oldIndex ? Math.max(0, count - 1) : idx === rescheduleDayIndex ? count + 1 : count));
     }
     setRescheduleCode(null);
