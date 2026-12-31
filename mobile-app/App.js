@@ -1,10 +1,11 @@
 import React, { useEffect, useMemo, useState } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { SafeAreaView, ScrollView, StatusBar, StyleSheet, Text, Pressable, View, TextInput, Alert, BackHandler } from "react-native";
+import { SafeAreaView, ScrollView, StatusBar, StyleSheet, Text, Pressable, View, TextInput, Alert, BackHandler, Linking } from "react-native";
 
 const GOLD = "#d7b45a";
 const DAILY_CAPACITY = 20;
 const RESERVATIONS_KEY = "tovery.demo.reservations";
+const SETTINGS_KEY = "tovery.demo.settings";
 const services = [
   { id: "coupe", name: "Coupe signature", duration: "30 min" },
   { id: "barbe", name: "Taille de barbe", duration: "20 min" },
@@ -46,8 +47,16 @@ export default function App() {
   const [code, setCode] = useState("");
   const [savedReservations, setSavedReservations] = useState([]);
   const [showReservations, setShowReservations] = useState(false);
+  const [showSalon, setShowSalon] = useState(false);
   const [role, setRole] = useState(null);
-  const adminBookings = savedReservations.filter(item => item.status === "Confirmée" || item.status === "Reportée");
+  const [adminView, setAdminView] = useState("dashboard");
+  const [prices, setPrices] = useState({ coupe: "", barbe: "", duo: "", beaute: "" });
+  const [salonProfile, setSalonProfile] = useState({
+    phone: "0991254990",
+    address: "12e Rue, n° 672A, Limete Résidentiel, Kinshasa",
+    hours: "Lun–jeu 07:30–20:30 · Ven 07:30–21:30 · Sam 07:30–22:00 · Dim fermé"
+  });
+  const adminBookings = savedReservations.filter(item => ["Confirmée", "Reportée", "Changement demandé"].includes(item.status));
 
   useEffect(() => {
     AsyncStorage.getItem(RESERVATIONS_KEY).then(raw => {
@@ -56,9 +65,18 @@ export default function App() {
   }, []);
 
   useEffect(() => {
+    AsyncStorage.getItem(SETTINGS_KEY).then(raw => {
+      if (!raw) return;
+      const saved = JSON.parse(raw);
+      if (saved.prices) setPrices(saved.prices);
+      if (saved.salonProfile) setSalonProfile(saved.salonProfile);
+    }).catch(() => {});
+  }, []);
+
+  useEffect(() => {
     if (!role) return;
     const subscription = BackHandler.addEventListener("hardwareBackPress", () => {
-      if (role === "client" && showReservations) setShowReservations(false);
+      if (role === "client" && (showReservations || showSalon)) { setShowReservations(false); setShowSalon(false); }
       else {
         setRole(null);
         setShowReservations(false);
@@ -66,7 +84,7 @@ export default function App() {
       return true;
     });
     return () => subscription.remove();
-  }, [role, showReservations]);
+  }, [role, showReservations, showSalon]);
 
   async function saveReservations(next) {
     setSavedReservations(next);
@@ -75,6 +93,27 @@ export default function App() {
     } catch {
       Alert.alert("Enregistrement impossible", "La réservation ne peut pas être gardée sur cet appareil.");
     }
+  }
+
+  async function saveProSettings() {
+    const settings = { prices, salonProfile };
+    try {
+      await AsyncStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+      Alert.alert("Réglages enregistrés", "Ces réglages sont gardés sur cet appareil pour la démo.");
+    } catch {
+      Alert.alert("Enregistrement impossible", "Les réglages n’ont pas pu être enregistrés.");
+    }
+  }
+
+  async function updateBookingStatus(item, status) {
+    const bookingDate = new Date(item.date);
+    const dayIndex = days.findIndex(d => d.date.toDateString() === bookingDate.toDateString());
+    const key = bookingDate.toDateString() + "|" + item.time;
+    if (status === "Annulée") {
+      if (dayIndex >= 0) setActiveCounts(counts => counts.map((count, idx) => idx === dayIndex ? Math.max(0, count - 1) : count));
+      setReservedSlots(slots => slots.filter(slot => slot !== key));
+    }
+    await saveReservations(savedReservations.map(booking => booking.code === item.code ? { ...booking, status } : booking));
   }
 
   async function confirmDemo() {
@@ -102,7 +141,7 @@ export default function App() {
     setActiveCounts(counts => counts.map((count, idx) => idx === day ? count + 1 : count));
     setReservedSlots(slots => [...slots, slotKey]);
     const reservationCode = "TOV-" + Math.floor(100000 + Math.random() * 900000);
-    const booking = { code: reservationCode, name: name.trim(), phone: phone.trim(), service: services.find(item => item.id === service)?.name, date: selectedDay.date.toISOString(), time, provider, status: "Confirmée" };
+    const booking = { code: reservationCode, name: name.trim(), phone: phone.trim(), service: services.find(item => item.id === service)?.name, price: prices[service] || "À confirmer", date: selectedDay.date.toISOString(), time, provider, paymentStatus: "Démo", status: "Confirmée" };
     await saveReservations([booking, ...savedReservations]);
     setCode(reservationCode);
     setConfirmed(true);
@@ -164,7 +203,7 @@ export default function App() {
           <View style={s.logo}><Text style={s.logoT}>T</Text></View>
           <View style={{ flex: 1 }}><Text style={s.brand}>TOVERY</Text><Text style={s.subbrand}>BARBER & BEAUTY · KINSHASA</Text></View>
           {role ? <Pressable accessibilityRole="button" accessibilityLabel="Retour" style={s.headerBack} onPress={() => {
-            if (role === "client" && showReservations) setShowReservations(false);
+            if (role === "client" && (showReservations || showSalon)) { setShowReservations(false); setShowSalon(false); }
             else { setRole(null); setShowReservations(false); }
           }}><Text style={s.headerBackText}>RETOUR</Text></Pressable> : null}
           <View style={s.demoPill}><Text style={s.demoText}>DÉMO</Text></View>
@@ -189,33 +228,71 @@ export default function App() {
           </View>
         ) : role === "admin" ? (
           <View>
-            <Pressable style={s.switchRole} onPress={() => setRole(null)}><Text style={s.switchRoleText}>RETOUR AU CHOIX DE L’ESPACE</Text></Pressable>
-          <View>
             <Text style={s.kicker}>ESPACE TOVERY</Text>
-            <Text style={s.title}>Tableau de bord</Text>
-            <View style={s.adminSummary}><Text style={s.adminSummaryLabel}>CAPACITÉ DE LA JOURNÉE</Text><Text style={s.adminSummaryValue}>{activeCounts[0]}/20 places occupées</Text><Text style={s.adminSummaryLabel}>NOTIFICATIONS DE PAIEMENT DÉMO</Text><Text style={s.adminSummaryValue}>{adminBookings.length} rendez-vous à traiter</Text></View>
-            <Text style={s.sectionTitle}>Rendez-vous confirmés</Text>
-            {adminBookings.length === 0 ? <Text style={s.helper}>Les nouvelles réservations apparaîtront ici avec leur code et leur moyen de paiement.</Text> : adminBookings.map(item => (
-              <View key={item.code} style={s.savedCard}>
-                <Text style={s.savedCode}>{item.time}</Text>
-                <Text style={s.savedLine}>{item.name} · {item.phone || "Téléphone non renseigné"}</Text>
-                <Text style={s.savedLine}>{item.service}</Text>
-                <Text style={s.savedLine}>{dayLabel(new Date(item.date))} · {item.code}</Text>
-                <Text style={s.savedStatus}>PAIEMENT · {item.provider} (DÉMO)</Text>
-                <Pressable style={s.adminAction} onPress={() => markServed(item)}><Text style={s.adminActionText}>MARQUER SERVI ET LIBÉRER LA PLACE</Text></Pressable>
-              </View>
-            ))}
-            <View style={s.notice}><Text style={s.noticeText}>Les paiements et notifications sont simulés et enregistrés sur cet appareil.</Text></View>
-          </View>
+            <Text style={s.title}>Gestion du salon</Text>
+            <View style={s.tabs}>
+              <Pressable onPress={() => setAdminView("dashboard")} style={[s.tab, adminView === "dashboard" && s.tabOn]}><Text style={[s.tabText, adminView === "dashboard" && s.tabTextOn]}>ACCUEIL</Text></Pressable>
+              <Pressable onPress={() => setAdminView("calendar")} style={[s.tab, adminView === "calendar" && s.tabOn]}><Text style={[s.tabText, adminView === "calendar" && s.tabTextOn]}>AGENDA</Text></Pressable>
+              <Pressable onPress={() => setAdminView("settings")} style={[s.tab, adminView === "settings" && s.tabOn]}><Text style={[s.tabText, adminView === "settings" && s.tabTextOn]}>RÉGLAGES</Text></Pressable>
+            </View>
+            {adminView === "dashboard" ? (
+              <>
+                <View style={s.adminSummary}><Text style={s.adminSummaryLabel}>CAPACITÉ DU JOUR · DÉMO</Text><Text style={s.adminSummaryValue}>{activeCounts[0]}/20 places occupées</Text><Text style={s.adminSummaryLabel}>RENDEZ-VOUS ACTIFS</Text><Text style={s.adminSummaryValue}>{adminBookings.length} à traiter</Text></View>
+                <Text style={s.sectionTitle}>Prochains rendez-vous</Text>
+                {adminBookings.length === 0 ? <Text style={s.helper}>Les réservations apparaîtront ici dès qu’un client en ajoute une sur cet appareil.</Text> : adminBookings.map(item => (
+                  <View key={item.code} style={s.savedCard}>
+                    <Text style={s.savedCode}>{item.time}</Text>
+                    <Text style={s.savedLine}>{item.name} · {item.phone || "Téléphone non renseigné"}</Text>
+                    <Text style={s.savedLine}>{item.service} · {item.price || "Prix à confirmer"}</Text>
+                    <Text style={s.savedLine}>{dayLabel(new Date(item.date))} · {item.code}</Text>
+                    <Text style={s.savedStatus}>PAIEMENT · {item.provider} · {item.paymentStatus || "DÉMO"}</Text>
+                    <Pressable style={s.adminAction} onPress={() => Alert.alert("Rappel simulé", "Un rappel serait envoyé à " + item.phone + ". Configure SMS ou WhatsApp pour l’envoi réel.")}><Text style={s.adminActionText}>SIMULER LE RAPPEL CLIENT</Text></Pressable>
+                    <Pressable style={s.adminAction} onPress={() => markServed(item)}><Text style={s.adminActionText}>MARQUER SERVI ET LIBÉRER LA PLACE</Text></Pressable>
+                  </View>
+                ))}
+                <View style={s.notice}><Text style={s.noticeText}>La connexion au compte admin, les paiements et les rappels réels nécessitent un serveur et les accès du salon.</Text></View>
+              </>
+            ) : adminView === "calendar" ? (
+              <>
+                <Text style={s.sectionTitle}>Agenda · 21 jours</Text>
+                <Text style={s.helper}>Vue des rendez-vous enregistrés dans la démo. Les réservations réelles seront synchronisées après connexion à une base en ligne.</Text>
+                {days.map((d, idx) => {
+                  const dayBookings = adminBookings.filter(item => new Date(item.date).toDateString() === d.date.toDateString());
+                  return <View key={idx} style={s.calendarDay}><Text style={s.calendarDate}>{dayLabel(d.date)} · {dayBookings.length}/20</Text>
+                    {dayBookings.length === 0 ? <Text style={s.calendarEmpty}>{d.closed ? "Salon fermé" : "Aucun rendez-vous"}</Text> : dayBookings.map(item => <Text key={item.code} style={s.savedLine}>{item.time} · {item.name} · {item.service}</Text>)}
+                  </View>;
+                })}
+              </>
+            ) : (
+              <>
+                <Text style={s.sectionTitle}>Services et tarifs</Text>
+                <Text style={s.helper}>Saisis les prix validés par le salon. Laisse vide si le tarif n’est pas encore fixé.</Text>
+                {services.map(item => <View key={item.id}><Text style={s.settingLabel}>{item.name} ({item.duration})</Text><TextInput value={prices[item.id]} onChangeText={value => setPrices(current => ({ ...current, [item.id]: value }))} placeholder="Prix en CDF, ex. 15000" placeholderTextColor="#777" keyboardType="numeric" style={s.input} /></View>)}
+                <Text style={s.sectionTitle}>Profil du salon</Text>
+                <Text style={s.settingLabel}>Téléphone</Text><TextInput value={salonProfile.phone} onChangeText={value => setSalonProfile(current => ({ ...current, phone: value }))} keyboardType="phone-pad" style={s.input} />
+                <Text style={s.settingLabel}>Adresse</Text><TextInput value={salonProfile.address} onChangeText={value => setSalonProfile(current => ({ ...current, address: value }))} style={s.input} />
+                <Text style={s.settingLabel}>Horaires</Text><TextInput value={salonProfile.hours} onChangeText={value => setSalonProfile(current => ({ ...current, hours: value }))} multiline style={[s.input, { height: 76, paddingTop: 12 }]} />
+                <Pressable style={s.button} onPress={saveProSettings}><Text style={s.buttonText}>ENREGISTRER LES RÉGLAGES</Text></Pressable>
+                <View style={s.notice}><Text style={s.noticeText}>Les paiements et rappels SMS/WhatsApp restent en mode démo. N’entre pas de secret de paiement ici.</Text></View>
+              </>
+            )}
           </View>
         ) : (
           <>
             <View style={s.tabs}>
-              <Pressable onPress={() => setShowReservations(false)} style={[s.tab, !showReservations && s.tabOn]}><Text style={[s.tabText, !showReservations && s.tabTextOn]}>RÉSERVER</Text></Pressable>
-              <Pressable onPress={() => setShowReservations(true)} style={[s.tab, showReservations && s.tabOn]}><Text style={[s.tabText, showReservations && s.tabTextOn]}>MES RDV ({savedReservations.length})</Text></Pressable>
+              <Pressable onPress={() => { setShowReservations(false); setShowSalon(false); }} style={[s.tab, !showReservations && !showSalon && s.tabOn]}><Text style={[s.tabText, !showReservations && !showSalon && s.tabTextOn]}>RÉSERVER</Text></Pressable>
+              <Pressable onPress={() => { setShowReservations(true); setShowSalon(false); }} style={[s.tab, showReservations && !showSalon && s.tabOn]}><Text style={[s.tabText, showReservations && !showSalon && s.tabTextOn]}>MES RDV ({savedReservations.length})</Text></Pressable>
+              <Pressable onPress={() => { setShowSalon(true); setShowReservations(false); }} style={[s.tab, showSalon && s.tabOn]}><Text style={[s.tabText, showSalon && s.tabTextOn]}>SALON</Text></Pressable>
             </View>
             <Pressable style={s.switchRole} onPress={() => { setRole(null); setShowReservations(false); }}><Text style={s.switchRoleText}>QUITTER L’ESPACE CLIENT</Text></Pressable>
-            {showReservations ? (
+            {showSalon ? (
+              <View>
+                <Text style={s.kicker}>TOVERY · KINSHASA</Text><Text style={s.title}>Le salon</Text>
+                <View style={s.adminSummary}><Text style={s.adminSummaryLabel}>ADRESSE</Text><Text style={s.adminSummaryValue}>{salonProfile.address}</Text><Text style={s.adminSummaryLabel}>TÉLÉPHONE</Text><Pressable onPress={() => Linking.openURL("tel:" + salonProfile.phone)}><Text style={s.adminSummaryValue}>{salonProfile.phone} · APPELER</Text></Pressable><Text style={s.adminSummaryLabel}>HORAIRES</Text><Text style={s.adminSummaryValue}>{salonProfile.hours}</Text></View>
+                <Pressable style={s.button} onPress={() => Linking.openURL("https://maps.google.com/?q=" + encodeURIComponent(salonProfile.address))}><Text style={s.buttonText}>VOIR L’ITINÉRAIRE</Text></Pressable>
+                <View style={s.notice}><Text style={s.noticeText}>Paiement sécurisé et notifications automatiques : intégration à activer avec les comptes officiels du salon.</Text></View>
+              </View>
+            ) : showReservations ? (
           <View>
             <Text style={s.kicker}>PREUVES DE RÉSERVATION</Text>
             <Text style={s.sectionTitle}>Mes rendez-vous</Text>
@@ -226,6 +303,10 @@ export default function App() {
                 <Text style={s.savedLine}>{dayLabel(new Date(item.date))} · {item.time}</Text>
                 <Text style={s.savedLine}>{item.provider} · paiement de démo</Text>
                 <Text style={s.savedStatus}>STATUT · {item.status.toUpperCase()}</Text>
+                {["Confirmée", "Reportée"].includes(item.status) ? <View style={s.clientActions}>
+                  <Pressable style={s.smallAction} onPress={() => Alert.alert("Annuler le rendez-vous ?", "La place sera libérée dans la démo.", [{ text: "Garder", style: "cancel" }, { text: "Annuler", style: "destructive", onPress: () => updateBookingStatus(item, "Annulée") }])}><Text style={s.smallActionText}>ANNULER</Text></Pressable>
+                  <Pressable style={s.smallAction} onPress={() => updateBookingStatus(item, "Changement demandé")}><Text style={s.smallActionText}>DEMANDER UN AUTRE HORAIRE</Text></Pressable>
+                </View> : null}
               </View>
             ))}
             <View style={s.notice}><Text style={s.noticeText}>La démo garde ces informations sur ce téléphone. Le paiement affiché est simulé.</Text></View>
@@ -238,7 +319,7 @@ export default function App() {
             <Text style={s.successCopy}>{rescheduled ? "Rendez-vous reporté au même jour et à la même heure la semaine prochaine." : "Voici ton code à présenter au salon."}</Text>
             <View style={s.codeBox}><Text style={s.codeLabel}>CODE DE VALIDATION</Text><Text style={s.code}>{code}</Text></View>
             <View style={s.receipt}>
-              <Text style={s.receiptLine}>{services.find(x => x.id === service)?.name}</Text>
+              <Text style={s.receiptLine}>{services.find(x => x.id === service)?.name} · {prices[service] ? prices[service] + " CDF" : "prix à confirmer"}</Text>
               <Text style={s.receiptLine}>{dayLabel(days[day].date)} · {time}</Text>
               <Text style={s.receiptLine}>{provider} · paiement simulé</Text>
             </View>
@@ -257,7 +338,7 @@ export default function App() {
             {services.map(item => (
               <Pressable key={item.id} onPress={() => setService(item.id)} style={[s.service, service === item.id && s.selected]}>
                 <View style={[s.radio, service === item.id && s.radioOn]}>{service === item.id && <View style={s.radioDot} />}</View>
-                <View style={{ flex: 1 }}><Text style={s.serviceName}>{item.name}</Text><Text style={s.serviceMeta}>{item.duration} · tarif à confirmer</Text></View>
+                <View style={{ flex: 1 }}><Text style={s.serviceName}>{item.name}</Text><Text style={s.serviceMeta}>{item.duration} · {prices[item.id] ? prices[item.id] + " CDF" : "tarif à confirmer"}</Text></View>
                 
               </Pressable>
             ))}
@@ -312,6 +393,13 @@ const s = StyleSheet.create({
   switchRole: { alignSelf: "flex-start", paddingVertical: 6, marginBottom: 14 },
   switchRoleText: { color: "#a99a75", fontSize: 8, fontWeight: "700", letterSpacing: 0.8 },
   savedCard: { padding: 16, marginTop: 14, borderWidth: 1, borderColor: GOLD, borderRadius: 12, backgroundColor: "#15130d" },
+  calendarDay: { padding: 12, marginTop: 9, borderWidth: 1, borderColor: "#333", borderRadius: 10, backgroundColor: "#111" },
+  calendarDate: { color: GOLD, fontSize: 12, fontWeight: "700", marginBottom: 7, textTransform: "capitalize" },
+  calendarEmpty: { color: "#888", fontSize: 11 },
+  settingLabel: { color: "#ddd", fontSize: 12, marginBottom: 6, marginTop: 10 },
+  clientActions: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 12 },
+  smallAction: { borderWidth: 1, borderColor: "#555", borderRadius: 8, padding: 9 },
+  smallActionText: { color: "#ddd", fontSize: 9, fontWeight: "700" },
   savedCode: { color: GOLD, fontSize: 25, fontWeight: "800", letterSpacing: 2, marginTop: 6, marginBottom: 12 },
   savedLine: { color: "#eee", fontSize: 12, marginBottom: 7 },
   savedStatus: { color: GOLD, fontSize: 9, fontWeight: "700", letterSpacing: 1, marginTop: 6 },
