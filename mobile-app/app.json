@@ -17,6 +17,15 @@
       }
     },
     "icon": "https://raw.githubusercontent.com/ic-app/barber-site/main/logo%20tovery.jpeg",
-    "backgroundColor": "#090909"
+    "backgroundColor": "#090909",
+    "plugins": [
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "TOVERY accède à tes photos pour publier les prestations du salon.",
+          "microphonePermission": false
+        }
+      ]
+    ]
   }
 }
