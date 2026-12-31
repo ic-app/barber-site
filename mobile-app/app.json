@@ -1,0 +1,11 @@
+{
+  "expo": {
+    "name": "Tovery Démo",
+    "slug": "tovery-mobile-demo",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "dark",
+    "ios": { "supportsTablet": true, "bundleIdentifier": "cd.tovery.mobile.demo" },
+    "android": { "package": "cd.tovery.mobile.demo" }
+  }
+}
