@@ -36,23 +36,6 @@ export default function App() {
   const [activeCounts, setActiveCounts] = useState(() => days.map((d, i) => i === 0 ? 19 : 0));
   const [reservedSlots, setReservedSlots] = useState([]);
   const [time, setTime] = useState("");
-  const [showTimeOptions, setShowTimeOptions] = useState(false);
-  const dayTimes = useMemo(() => {
-    const selected = days[day];
-    if (!selected || selected.closed || activeCounts[day] >= DAILY_CAPACITY) return [];
-    const [endHour, endMinute] = lastBookingTime(selected.date).split(":").map(Number);
-    const end = endHour * 60 + endMinute;
-    const isToday = selected.date.toDateString() === new Date().toDateString();
-    const now = new Date().toTimeString().slice(0, 5);
-    const available = [];
-    for (let minute = 7 * 60 + 30; minute <= end; minute += 30) {
-      const option = String(Math.floor(minute / 60)).padStart(2, "0") + ":" + String(minute % 60).padStart(2, "0");
-      const key = selected.date.toDateString() + "|" + option;
-      if ((isToday && option <= now) || reservedSlots.includes(key)) continue;
-      available.push(option);
-    }
-    return available;
-  }, [days, day, activeCounts, reservedSlots]);
   const [provider, setProvider] = useState("M-Pesa");
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
@@ -65,9 +48,11 @@ export default function App() {
       return;
     }
     const selectedDay = days[day];
-    if (selectedDay.closed || !dayTimes.includes(time)) {
-      Alert.alert("Heure non disponible", "Ce créneau n’est plus disponible. Choisis une heure proposée.");
-      setTime("");
+    const formattedTime = /^([01]\\d|2[0-3]):[0-5]\\d$/.test(time);
+    const isToday = selectedDay.date.toDateString() === new Date().toDateString();
+    const currentTime = new Date().toTimeString().slice(0, 5);
+    if (selectedDay.closed || !formattedTime || time < "07:30" || time > lastBookingTime(selectedDay.date) || (isToday && time <= currentTime)) {
+      Alert.alert("Heure non disponible", `Saisis une heure valide entre 07:30 et ${lastBookingTime(selectedDay.date)}.`);
       return;
     }
     const slotKey = selectedDay.date.toDateString() + "|" + time;
@@ -168,21 +153,14 @@ export default function App() {
             <Text style={s.helper}>{activeCounts[day]}/20 places prises. Réservation possible jusqu’à {lastBookingTime(days[day].date)}. Le dimanche, le salon est fermé.</Text>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.days}>
               {days.map((d, idx) => (
-                <Pressable disabled={d.closed || activeCounts[idx] >= DAILY_CAPACITY} key={idx} onPress={() => { setDay(idx); setTime(""); setShowTimeOptions(false); }} style={[s.day, day === idx && s.dayOn, (d.closed || activeCounts[idx] >= DAILY_CAPACITY) && s.dayFull]}>
+                <Pressable disabled={d.closed || activeCounts[idx] >= DAILY_CAPACITY} key={idx} onPress={() => { setDay(idx); setTime(""); }} style={[s.day, day === idx && s.dayOn, (d.closed || activeCounts[idx] >= DAILY_CAPACITY) && s.dayFull]}>
                   <Text style={[s.dayText, day === idx && s.dayTextOn]}>{dayLabel(d.date)}</Text>
                   <Text style={[s.dayStatus, day === idx && s.dayTextOn]}>{d.closed ? "FERMÉ" : activeCounts[idx] >= DAILY_CAPACITY ? "COMPLET" : idx === 0 ? `${activeCounts[idx]}/20` : "OUVERT"}</Text>
                 </Pressable>
               ))}
             </ScrollView>
-            <Text style={s.helper}>Heures disponibles jusqu’à {lastBookingTime(days[day].date)}. Les heures déjà réservées sont retirées.</Text>
-            <Pressable accessibilityRole="button" onPress={() => setShowTimeOptions(open => !open)} style={s.timePicker}>
-              <Text style={time ? s.timePickerValue : s.timePickerPlaceholder}>{time || "Choisir une heure"}</Text>
-              <Text style={s.timePickerAction}>{showTimeOptions ? "MASQUER" : "VOIR LES HEURES"}</Text>
-            </Pressable>
-            {showTimeOptions && <View style={s.timeGrid}>
-              {dayTimes.map(t => <Pressable key={t} onPress={() => { setTime(t); setShowTimeOptions(false); }} style={[s.time, time === t && s.timeOn]}><Text style={[s.timeText, time === t && s.timeTextOn]}>{t}</Text></Pressable>)}
-              {dayTimes.length === 0 && <Text style={s.helper}>Aucune heure disponible pour cette journée. Choisis une autre date.</Text>}
-            </View>}
+            <Text style={s.helper}>Saisis toi-même l’heure au format HH:MM, entre 07:30 et {lastBookingTime(days[day].date)}. Chaque heure ne peut être réservée qu’une fois.</Text>
+            <TextInput value={time} onChangeText={value => setTime(value.replace(/[^0-9:]/g, "").slice(0, 5))} placeholder="Ex. 18:45" placeholderTextColor="#777" keyboardType="numbers-and-punctuation" maxLength={5} style={s.input} />
 
             <View style={s.sectionHead}><Text style={s.sectionNo}>03</Text><Text style={s.sectionTitle}>Tes coordonnées</Text></View>
             <TextInput value={name} onChangeText={setName} placeholder="Nom complet" placeholderTextColor="#777" style={s.input} />
@@ -235,10 +213,6 @@ const s = StyleSheet.create({
   dayText: { color: "#eee", fontSize: 11, fontWeight: "600", textTransform: "capitalize" },
   dayTextOn: { color: GOLD },
   dayStatus: { color: "#888", fontSize: 8, marginTop: 5, letterSpacing: 1 },
-  timePicker: { height: 48, paddingHorizontal: 13, flexDirection: "row", alignItems: "center", justifyContent: "space-between", borderWidth: 1, borderColor: "#555", borderRadius: 9, backgroundColor: "#111" },
-  timePickerValue: { color: "#fff", fontSize: 13, fontWeight: "600" },
-  timePickerPlaceholder: { color: "#888", fontSize: 13 },
-  timePickerAction: { color: GOLD, fontSize: 9, fontWeight: "700", letterSpacing: 0.5 },
   timeGrid: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 12, padding: 10, borderWidth: 1, borderColor: "#333", borderRadius: 10, backgroundColor: "#101010" },
   time: { width: "31%", height: 40, alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: "#333", borderRadius: 9, backgroundColor: "#111" },
   timeOn: { borderColor: GOLD, backgroundColor: "#1d190e" },
