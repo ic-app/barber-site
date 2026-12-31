@@ -46,6 +46,8 @@ export default function App() {
   const [code, setCode] = useState("");
   const [savedReservations, setSavedReservations] = useState([]);
   const [showReservations, setShowReservations] = useState(false);
+  const [showAdmin, setShowAdmin] = useState(false);
+  const adminBookings = savedReservations.filter(item => item.status === "Confirmée" || item.status === "Reportée");
 
   useEffect(() => {
     AsyncStorage.getItem(RESERVATIONS_KEY).then(raw => {
@@ -87,10 +89,18 @@ export default function App() {
     setActiveCounts(counts => counts.map((count, idx) => idx === day ? count + 1 : count));
     setReservedSlots(slots => [...slots, slotKey]);
     const reservationCode = "TOV-" + Math.floor(100000 + Math.random() * 900000);
-    const booking = { code: reservationCode, name: name.trim(), service: services.find(item => item.id === service)?.name, date: selectedDay.date.toISOString(), time, provider, status: "Confirmée" };
+    const booking = { code: reservationCode, name: name.trim(), phone: phone.trim(), service: services.find(item => item.id === service)?.name, date: selectedDay.date.toISOString(), time, provider, status: "Confirmée" };
     await saveReservations([booking, ...savedReservations]);
     setCode(reservationCode);
     setConfirmed(true);
+  }
+  async function markServed(item) {
+    const bookingDate = new Date(item.date);
+    const dayIndex = days.findIndex(d => d.date.toDateString() === bookingDate.toDateString());
+    const key = bookingDate.toDateString() + "|" + item.time;
+    if (dayIndex >= 0) setActiveCounts(counts => counts.map((count, idx) => idx === dayIndex ? Math.max(0, count - 1) : count));
+    setReservedSlots(slots => slots.filter(slot => slot !== key));
+    await saveReservations(savedReservations.map(booking => booking.code === item.code ? { ...booking, status: "Terminée" } : booking));
   }
   function reset() {
     setConfirmed(false);
@@ -144,11 +154,30 @@ export default function App() {
         </View>
 
         <View style={s.tabs}>
-          <Pressable onPress={() => setShowReservations(false)} style={[s.tab, !showReservations && s.tabOn]}><Text style={[s.tabText, !showReservations && s.tabTextOn]}>RÉSERVER</Text></Pressable>
-          <Pressable onPress={() => setShowReservations(true)} style={[s.tab, showReservations && s.tabOn]}><Text style={[s.tabText, showReservations && s.tabTextOn]}>MES RÉSERVATIONS ({savedReservations.length})</Text></Pressable>
+          <Pressable onPress={() => { setShowReservations(false); setShowAdmin(false); }} style={[s.tab, !showReservations && !showAdmin && s.tabOn]}><Text style={[s.tabText, !showReservations && !showAdmin && s.tabTextOn]}>RÉSERVER</Text></Pressable>
+          <Pressable onPress={() => { setShowReservations(true); setShowAdmin(false); }} style={[s.tab, showReservations && s.tabOn]}><Text style={[s.tabText, showReservations && s.tabTextOn]}>MES RDV</Text></Pressable>
+          <Pressable onPress={() => { setShowReservations(false); setShowAdmin(true); }} style={[s.tab, showAdmin && s.tabOn]}><Text style={[s.tabText, showAdmin && s.tabTextOn]}>TOVERY</Text></Pressable>
         </View>
 
-        {showReservations ? (
+        {showAdmin ? (
+          <View>
+            <Text style={s.kicker}>ESPACE TOVERY</Text>
+            <Text style={s.title}>Tableau de bord</Text>
+            <View style={s.adminSummary}><Text style={s.adminSummaryLabel}>CAPACITÉ DE LA JOURNÉE</Text><Text style={s.adminSummaryValue}>{activeCounts[0]}/20 places occupées</Text><Text style={s.adminSummaryLabel}>NOTIFICATIONS DE PAIEMENT DÉMO</Text><Text style={s.adminSummaryValue}>{adminBookings.length} rendez-vous à traiter</Text></View>
+            <Text style={s.sectionTitle}>Rendez-vous confirmés</Text>
+            {adminBookings.length === 0 ? <Text style={s.helper}>Les nouvelles réservations apparaîtront ici avec leur code et leur moyen de paiement.</Text> : adminBookings.map(item => (
+              <View key={item.code} style={s.savedCard}>
+                <Text style={s.savedCode}>{item.time}</Text>
+                <Text style={s.savedLine}>{item.name} · {item.phone || "Téléphone non renseigné"}</Text>
+                <Text style={s.savedLine}>{item.service}</Text>
+                <Text style={s.savedLine}>{dayLabel(new Date(item.date))} · {item.code}</Text>
+                <Text style={s.savedStatus}>PAIEMENT · {item.provider} (DÉMO)</Text>
+                <Pressable style={s.adminAction} onPress={() => markServed(item)}><Text style={s.adminActionText}>MARQUER SERVI ET LIBÉRER LA PLACE</Text></Pressable>
+              </View>
+            ))}
+            <View style={s.notice}><Text style={s.noticeText}>Les paiements et notifications sont simulés et enregistrés sur cet appareil.</Text></View>
+          </View>
+        ) : showReservations ? (
           <View>
             <Text style={s.kicker}>PREUVES DE RÉSERVATION</Text>
             <Text style={s.sectionTitle}>Mes rendez-vous</Text>
@@ -240,6 +269,11 @@ const s = StyleSheet.create({
   savedCode: { color: GOLD, fontSize: 25, fontWeight: "800", letterSpacing: 2, marginTop: 6, marginBottom: 12 },
   savedLine: { color: "#eee", fontSize: 12, marginBottom: 7 },
   savedStatus: { color: GOLD, fontSize: 9, fontWeight: "700", letterSpacing: 1, marginTop: 6 },
+  adminSummary: { padding: 15, gap: 7, marginVertical: 18, borderWidth: 1, borderColor: "#4b4228", borderRadius: 11, backgroundColor: "#15130d" },
+  adminSummaryLabel: { color: "#aaa08a", fontSize: 8, fontWeight: "700", letterSpacing: 1 },
+  adminSummaryValue: { color: "#fff", fontSize: 14, fontWeight: "700", marginBottom: 8 },
+  adminAction: { minHeight: 42, alignItems: "center", justifyContent: "center", marginTop: 12, paddingHorizontal: 8, borderRadius: 8, backgroundColor: GOLD },
+  adminActionText: { color: "#080808", fontSize: 9, fontWeight: "800", textAlign: "center" },
   logo: { width: 40, height: 40, borderWidth: 1, borderColor: GOLD, borderRadius: 20, alignItems: "center", justifyContent: "center" },
   logoT: { color: GOLD, fontSize: 23, fontWeight: "700" },
   brand: { color: "#fff", fontSize: 13, fontWeight: "800", letterSpacing: 3 },
