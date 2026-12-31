@@ -403,7 +403,7 @@ export default function App() {
                 <Text style={s.title}>Nos prestations.</Text>
                 <Text style={s.intro}>Choisis un style pour continuer ta réservation. Les photos sont des visuels de démonstration.</Text>
                 <View style={s.galleryGrid}>
-                  {galleryPhotos.map(photo => {
+                  {publishedPhotos.map(photo => {
                     const item = services.find(serviceItem => serviceItem.id === photo.service);
                     return <Pressable key={photo.id} accessibilityRole="button" onPress={() => { setService(photo.service); setShowGallery(false); setShowReservations(false); setShowSalon(false); }} style={s.galleryCard}>
                       <ImageBackground source={{ uri: photo.uri }} style={s.galleryImage} imageStyle={s.galleryImageInner}>
@@ -460,7 +460,7 @@ export default function App() {
           </View>
         ) : (
           <>
-            <ImageBackground source={{ uri: galleryPhotos.find(photo => photo.service === service)?.uri || services.find(item => item.id === service)?.image }} style={s.bookingHero} imageStyle={s.heroImage}>
+            <ImageBackground source={{ uri: publishedPhotos.find(photo => photo.service === service)?.uri || services.find(item => item.id === service)?.image }} style={s.bookingHero} imageStyle={s.heroImage}>
               <View style={s.heroShade}><Text style={s.heroEyebrow}>TOVERY · LIMETE</Text><Text style={s.heroTitle}>Votre moment. Votre style.</Text><Text style={s.heroCopy}>Réserve ta prochaine expérience.</Text></View>
             </ImageBackground>
             <Text style={s.kicker}>RÉSERVATION EN LIGNE</Text>
@@ -470,7 +470,7 @@ export default function App() {
             <View style={s.sectionHead}><Text style={s.sectionNo}>01</Text><Text style={s.sectionTitle}>Choisir un service</Text></View>
             {services.map(item => (
               <Pressable key={item.id} accessibilityRole="button" accessibilityState={{ selected: service === item.id }} onPress={() => setService(item.id)} style={[s.service, service === item.id && s.selected]}>
-                <ImageBackground source={{ uri: galleryPhotos.find(photo => photo.service === item.id)?.uri || item.image }} style={s.serviceImage} imageStyle={s.serviceImageInner} />
+                <ImageBackground source={{ uri: publishedPhotos.find(photo => photo.service === item.id)?.uri || item.image }} style={s.serviceImage} imageStyle={s.serviceImageInner} />
                 <View style={[s.radio, service === item.id && s.radioOn]}>{service === item.id && <View style={s.radioDot} />}</View>
                 <View style={{ flex: 1 }}><Text style={s.serviceName}>{item.name}</Text><Text style={s.serviceMeta}>{item.duration} · {prices[item.id] ? prices[item.id] + " CDF" : "tarif à confirmer"}</Text></View>
                 
@@ -534,6 +534,15 @@ const s = StyleSheet.create({
   switchRole: { alignSelf: "flex-start", paddingVertical: 6, marginBottom: 14 },
   switchRoleText: { color: "#a99a75", fontSize: 8, fontWeight: "700", letterSpacing: 0.8 },
   galleryGrid: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: 12, marginTop: 4, marginBottom: 20 },
+  photoDraft: { padding: 13, marginTop: 13, borderWidth: 1, borderColor: "#4b4228", borderRadius: 12, backgroundColor: "#15130d" },
+  photoPreview: { width: "100%", height: 190, borderRadius: 9, backgroundColor: "#222" },
+  serviceChoices: { flexDirection: "row", flexWrap: "wrap", gap: 7, marginBottom: 10 },
+  serviceChoice: { paddingVertical: 8, paddingHorizontal: 10, borderWidth: 1, borderColor: "#444", borderRadius: 16 },
+  serviceChoiceOn: { borderColor: GOLD, backgroundColor: "#1d190e" },
+  serviceChoiceText: { color: "#bbb", fontSize: 10 },
+  serviceChoiceTextOn: { color: GOLD, fontWeight: "700" },
+  publishedPhotoCard: { flexDirection: "row", alignItems: "center", gap: 10, padding: 10, marginTop: 8, borderWidth: 1, borderColor: "#333", borderRadius: 10, backgroundColor: "#111" },
+  publishedPhotoThumb: { width: 54, height: 54, borderRadius: 7, backgroundColor: "#222" },
   galleryCard: { width: "48.5%", height: 192, overflow: "hidden", borderWidth: 1, borderColor: "#4b4228", borderRadius: 13, backgroundColor: "#111" },
   galleryImage: { flex: 1, justifyContent: "flex-end" },
   galleryImageInner: { borderRadius: 12 },
