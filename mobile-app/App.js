@@ -22,7 +22,7 @@ function dayLabel(date) {
 }
 function getDays() {
   const result = [];
-  for (let i = 0; result.length < 7; i++) {
+  for (let i = 0; result.length < 14; i++) {
     const d = new Date();
     d.setDate(d.getDate() + i);
     result.push({ date: d, closed: d.getDay() === 0 });
@@ -40,6 +40,7 @@ export default function App() {
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [confirmed, setConfirmed] = useState(false);
+  const [rescheduled, setRescheduled] = useState(false);
   const [code, setCode] = useState("");
   const dayTimes = useMemo(() => {
     const selected = days[day];
@@ -69,12 +70,31 @@ export default function App() {
   }
   function reset() {
     setConfirmed(false);
+    setRescheduled(false);
     setTime("");
     setCode("");
+  }
+  function reportNextWeek() {
+    const nextDate = new Date(days[day].date);
+    nextDate.setDate(nextDate.getDate() + 7);
+    const nextIndex = days.findIndex(d => d.date.toDateString() === nextDate.toDateString());
+    if (nextIndex < 0 || days[nextIndex].closed || activeCounts[nextIndex] >= DAILY_CAPACITY) {
+      setActiveCounts(counts => counts.map((count, idx) => idx === day ? Math.max(0, count - 1) : count));
+      setConfirmed(false);
+      setTime("");
+      setCode("");
+      Alert.alert("Créneau libéré", "Le créneau est libéré. Le même horaire la semaine prochaine est complet; le client devra choisir un autre créneau.");
+      return;
+    }
+    setActiveCounts(counts => counts.map((count, idx) => idx === day ? Math.max(0, count - 1) : idx === nextIndex ? count + 1 : count));
+    setDay(nextIndex);
+    setRescheduled(true);
+    Alert.alert("Rendez-vous reporté", "Même jour et même heure la semaine prochaine. L’ancien créneau est libéré.");
   }
   function finishAppointment() {
     setActiveCounts(counts => counts.map((count, idx) => idx === day ? Math.max(0, count - 1) : count));
     setConfirmed(false);
+    setRescheduled(false);
     setTime("");
     setCode("");
     Alert.alert("Place libérée", "Tovery a terminé ce rendez-vous. Une place est de nouveau disponible pour ce jour.");
@@ -95,7 +115,7 @@ export default function App() {
             <Text style={s.kicker}>RENDEZ-VOUS CONFIRMÉ</Text>
             <Text style={s.check}>✓</Text>
             <Text style={s.successTitle}>C’est réservé, {name.split(" ")[0]}.</Text>
-            <Text style={s.successCopy}>Voici ton code à présenter au salon.</Text>
+            <Text style={s.successCopy}>{rescheduled ? "Rendez-vous reporté au même jour et à la même heure la semaine prochaine." : "Voici ton code à présenter au salon."}</Text>
             <View style={s.codeBox}><Text style={s.codeLabel}>CODE DE VALIDATION</Text><Text style={s.code}>{code}</Text></View>
             <View style={s.receipt}>
               <Text style={s.receiptLine}>{services.find(x => x.id === service)?.name}</Text>
@@ -103,8 +123,8 @@ export default function App() {
               <Text style={s.receiptLine}>{provider} · paiement simulé</Text>
             </View>
             <View style={s.notice}><Text style={s.noticeText}>Aucun paiement réel n’a été effectué. La notification de Tovery et le SMS sont simulés dans cette démo.</Text></View>
-            <Pressable style={s.button} onPress={finishAppointment}><Text style={s.buttonText}>SIMULER LA FIN DU RENDEZ-VOUS</Text></Pressable>
-            <Text style={s.helper}>Tovery marque le service terminé pour libérer une place.</Text>
+            <Pressable style={s.button} onPress={rescheduled ? finishAppointment : reportNextWeek}><Text style={s.buttonText}>{rescheduled ? "SIMULER LA FIN DU RENDEZ-VOUS" : "SIMULER L’ABSENCE ET REPORTER"}</Text></Pressable>
+            <Text style={s.helper}>{rescheduled ? "Tovery marque le service terminé pour libérer cette place." : "Après l’heure du rendez-vous, le créneau est reporté la semaine suivante à la même heure. La place actuelle est libérée."}</Text>
           </View>
         ) : (
           <>
