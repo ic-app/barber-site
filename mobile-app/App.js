@@ -67,6 +67,10 @@ export default function App() {
   const [rescheduled, setRescheduled] = useState(false);
   const [code, setCode] = useState("");
   const [savedReservations, setSavedReservations] = useState([]);
+  const [rescheduleCode, setRescheduleCode] = useState(null);
+  const [rescheduleDayIndex, setRescheduleDayIndex] = useState(days.findIndex(d => !d.closed));
+  const [rescheduleTime, setRescheduleTime] = useState("");
+  const [reviewDrafts, setReviewDrafts] = useState({});
   const [showReservations, setShowReservations] = useState(false);
   const [showSalon, setShowSalon] = useState(false);
   const [showGallery, setShowGallery] = useState(false);
@@ -83,6 +87,7 @@ export default function App() {
     hours: "Lun–jeu 07:30–20:30 · Ven 07:30–21:30 · Sam 07:30–22:00 · Dim fermé"
   });
   const adminBookings = savedReservations.filter(item => ["Confirmée", "Reportée", "Changement demandé"].includes(item.status));
+  const clientReviews = savedReservations.filter(item => item.review);
 
   useEffect(() => {
     AsyncStorage.getItem(RESERVATIONS_KEY).then(raw => {
@@ -192,6 +197,59 @@ export default function App() {
       await cancelNotification(item.notificationIds?.weekly);
     }
     await saveReservations(savedReservations.map(booking => booking.code === item.code ? { ...booking, status, ...(status === "Annulée" ? { notificationIds: { expiry: null, weekly: null } } : {}) } : booking));
+  }
+
+  async function rescheduleClientBooking(item) {
+    const selectedDay = days[rescheduleDayIndex];
+    const validTime = /^([01]\d|2[0-3]):[0-5]\d$/.test(rescheduleTime);
+    const today = selectedDay?.date.toDateString() === new Date().toDateString();
+    if (!selectedDay || selectedDay.closed || !validTime || rescheduleTime < "07:30" || rescheduleTime > lastBookingTime(selectedDay.date) || (today && rescheduleTime <= new Date().toTimeString().slice(0, 5))) {
+      Alert.alert("Heure non disponible", selectedDay ? "Saisis une heure valide entre 07:30 et " + lastBookingTime(selectedDay.date) + "." : "Choisis une date ouverte.");
+      return;
+    }
+    const targetDateKey = selectedDay.date.toDateString();
+    const activeStatuses = ["Confirmée", "Reportée", "Changement demandé"];
+    const sameDayBookings = savedReservations.filter(booking => booking.code !== item.code && activeStatuses.includes(booking.status) && new Date(booking.date).toDateString() === targetDateKey);
+    if (sameDayBookings.some(booking => booking.time === rescheduleTime)) {
+      Alert.alert("Heure déjà réservée", "Un autre client a déjà choisi cette heure. Essaie une autre heure.");
+      return;
+    }
+    if (sameDayBookings.length >= DAILY_CAPACITY) {
+      Alert.alert("Journée complète", "Les 20 places sont déjà prises à cette date. Choisis un autre jour.");
+      return;
+    }
+    const oldDate = new Date(item.date);
+    const oldIndex = days.findIndex(d => d.date.toDateString() === oldDate.toDateString());
+    const oldKey = oldDate.toDateString() + "|" + item.time;
+    const newKey = selectedDay.date.toDateString() + "|" + rescheduleTime;
+    await cancelNotification(item.notificationIds?.expiry);
+    let expiryNotificationId = null;
+    try { expiryNotificationId = await scheduleExpiryReminder(selectedDay.date.toISOString(), rescheduleTime, item.code); } catch {}
+    const next = savedReservations.map(booking => booking.code === item.code ? {
+      ...booking,
+      date: selectedDay.date.toISOString(),
+      time: rescheduleTime,
+      status: "Reportée",
+      notificationIds: { expiry: expiryNotificationId, weekly: booking.notificationIds?.weekly || null }
+    } : booking);
+    await saveReservations(next);
+    setReservedSlots(slots => [...slots.filter(slot => slot !== oldKey), newKey]);
+    if (oldIndex !== rescheduleDayIndex) {
+      setActiveCounts(counts => counts.map((count, idx) => idx === oldIndex ? Math.max(0, count - 1) : idx === rescheduleDayIndex ? count + 1 : count));
+    }
+    setRescheduleCode(null);
+    Alert.alert("Rendez-vous reporté", "Ta nouvelle date et heure sont enregistrées. Ton code de réservation reste le même.");
+  }
+
+  async function submitClientReview(item) {
+    const draft = reviewDrafts[item.code] || { rating: 5, comment: "" };
+    if (!draft.rating) {
+      Alert.alert("Choisis une note", "Sélectionne entre 1 et 5 étoiles avant d’envoyer ton avis.");
+      return;
+    }
+    const review = { rating: draft.rating, comment: (draft.comment || "").trim(), createdAt: new Date().toISOString() };
+    await saveReservations(savedReservations.map(booking => booking.code === item.code ? { ...booking, review } : booking));
+    Alert.alert("Merci pour ton avis", "Ton retour a été transmis au salon.");
   }
 
   function addToCalendar() {
@@ -402,6 +460,7 @@ export default function App() {
               <Pressable onPress={() => setAdminView("dashboard")} style={[s.tab, adminView === "dashboard" && s.tabOn]}><Text style={[s.tabText, adminView === "dashboard" && s.tabTextOn]}>ACCUEIL</Text></Pressable>
               <Pressable onPress={() => setAdminView("calendar")} style={[s.tab, adminView === "calendar" && s.tabOn]}><Text style={[s.tabText, adminView === "calendar" && s.tabTextOn]}>AGENDA</Text></Pressable>
               <Pressable onPress={() => setAdminView("photos")} style={[s.tab, adminView === "photos" && s.tabOn]}><Text style={[s.tabText, adminView === "photos" && s.tabTextOn]}>PHOTOS</Text></Pressable>
+              <Pressable onPress={() => setAdminView("reviews")} style={[s.tab, adminView === "reviews" && s.tabOn]}><Text style={[s.tabText, adminView === "reviews" && s.tabTextOn]}>AVIS</Text></Pressable>
               <Pressable onPress={() => setAdminView("settings")} style={[s.tab, adminView === "settings" && s.tabOn]}><Text style={[s.tabText, adminView === "settings" && s.tabTextOn]}>RÉGLAGES</Text></Pressable>
             </View>
             {adminView === "dashboard" ? (
@@ -420,6 +479,18 @@ export default function App() {
                   </View>
                 ))}
                 <View style={s.notice}><Text style={s.noticeText}>La connexion au compte admin, les paiements et les rappels réels nécessitent un serveur et les accès du salon.</Text></View>
+              </>
+            ) : adminView === "reviews" ? (
+              <>
+                <Text style={s.sectionTitle}>Avis des clients</Text>
+                {clientReviews.length === 0 ? <Text style={s.helper}>Les avis apparaîtront ici après une visite terminée et l’envoi d’un retour côté client.</Text> : clientReviews.slice().reverse().map(item => (
+                  <View key={item.code} style={s.savedCard}>
+                    <Text style={s.savedCode}>{ "★".repeat(item.review.rating) + "☆".repeat(5 - item.review.rating) }</Text>
+                    <Text style={s.savedLine}>{item.name} · {item.service}</Text>
+                    {item.review.comment ? <Text style={s.savedLine}>{item.review.comment}</Text> : <Text style={s.helper}>Note sans commentaire</Text>}
+                    <Text style={s.savedStatus}>CODE · {item.code}</Text>
+                  </View>
+                ))}
               </>
             ) : adminView === "calendar" ? (
               <>
@@ -516,7 +587,25 @@ export default function App() {
                 <Text style={s.savedStatus}>STATUT · {item.status.toUpperCase()}</Text>
                 {["Confirmée", "Reportée"].includes(item.status) ? <View style={s.clientActions}>
                   <Pressable style={s.smallAction} onPress={() => Alert.alert("Annuler le rendez-vous ?", "La place sera libérée dans la démo.", [{ text: "Garder", style: "cancel" }, { text: "Annuler", style: "destructive", onPress: () => updateBookingStatus(item, "Annulée") }])}><Text style={s.smallActionText}>ANNULER</Text></Pressable>
-                  <Pressable style={s.smallAction} onPress={() => updateBookingStatus(item, "Changement demandé")}><Text style={s.smallActionText}>DEMANDER UN AUTRE HORAIRE</Text></Pressable>
+                  <Pressable style={s.smallAction} onPress={() => { setRescheduleCode(item.code); const currentIndex = days.findIndex(d => d.date.toDateString() === new Date(item.date).toDateString()); setRescheduleDayIndex(currentIndex >= 0 ? currentIndex : days.findIndex(d => !d.closed)); setRescheduleTime(item.time); }}><Text style={s.smallActionText}>REPORTER</Text></Pressable>
+                </View> : null}
+                {rescheduleCode === item.code ? <View style={s.reschedulePanel}>
+                  <Text style={s.settingLabel}>Nouvelle date</Text>
+                  <View style={s.rescheduleDays}>{days.map((d, idx) => <Pressable key={idx} disabled={d.closed} style={[s.rescheduleDay, rescheduleDayIndex === idx && s.rescheduleDayOn, d.closed && s.rescheduleDayClosed]} onPress={() => setRescheduleDayIndex(idx)}><Text style={[s.rescheduleDayText, rescheduleDayIndex === idx && s.rescheduleDayTextOn]}>{d.date.toLocaleDateString("fr-FR", { weekday: "short", day: "numeric" })}</Text></Pressable>)}</View>
+                  <Text style={s.settingLabel}>Nouvelle heure · entre 07:30 et {lastBookingTime(days[rescheduleDayIndex]?.date || new Date())}</Text>
+                  <TextInput style={s.rescheduleInput} value={rescheduleTime} onChangeText={setRescheduleTime} keyboardType="numbers-and-punctuation" placeholder="Ex. 14:30" placeholderTextColor="#777" maxLength={5} />
+                  <View style={s.clientActions}><Pressable style={s.smallAction} onPress={() => setRescheduleCode(null)}><Text style={s.smallActionText}>GARDER L’ANCIEN HORAIRE</Text></Pressable><Pressable style={s.rescheduleSave} onPress={() => rescheduleClientBooking(item)}><Text style={s.rescheduleSaveText}>CONFIRMER LE REPORT</Text></Pressable></View>
+                </View> : null}
+                {item.status === "Terminée" ? <View style={s.reviewPanel}>
+                  {item.review ? <>
+                    <Text style={s.reviewHeading}>TON AVIS · {"★".repeat(item.review.rating)}{"☆".repeat(5 - item.review.rating)}</Text>
+                    {item.review.comment ? <Text style={s.savedLine}>{item.review.comment}</Text> : <Text style={s.helper}>Merci d’avoir partagé ton expérience.</Text>}
+                  </> : <>
+                    <Text style={s.reviewHeading}>Comment s’est passée ta visite ?</Text>
+                    <View style={s.ratingRow}>{[1, 2, 3, 4, 5].map(star => <Pressable key={star} onPress={() => setReviewDrafts(drafts => ({ ...drafts, [item.code]: { ...(drafts[item.code] || { rating: 5, comment: "" }), rating: star } }))}><Text style={[s.ratingStar, star <= (reviewDrafts[item.code]?.rating || 5) && s.ratingStarOn]}>★</Text></Pressable>)}</View>
+                    <TextInput style={s.reviewInput} value={reviewDrafts[item.code]?.comment || ""} onChangeText={comment => setReviewDrafts(drafts => ({ ...drafts, [item.code]: { ...(drafts[item.code] || { rating: 5 }), comment } }))} placeholder="Ton commentaire (facultatif)" placeholderTextColor="#777" multiline maxLength={240} />
+                    <Pressable style={s.rescheduleSave} onPress={() => submitClientReview(item)}><Text style={s.rescheduleSaveText}>ENVOYER MON AVIS</Text></Pressable>
+                  </>}
                 </View> : null}
               </View>
             ))}
@@ -642,6 +731,22 @@ const s = StyleSheet.create({
   clientActions: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 12 },
   smallAction: { borderWidth: 1, borderColor: "#555", borderRadius: 8, padding: 9 },
   smallActionText: { color: "#ddd", fontSize: 9, fontWeight: "700" },
+  reschedulePanel: { marginTop: 15, padding: 12, borderRadius: 9, backgroundColor: "#111", borderWidth: 1, borderColor: "#3c3525" },
+  rescheduleDays: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
+  rescheduleDay: { paddingHorizontal: 8, paddingVertical: 7, borderRadius: 7, borderWidth: 1, borderColor: "#444", marginBottom: 2 },
+  rescheduleDayOn: { backgroundColor: GOLD, borderColor: GOLD },
+  rescheduleDayClosed: { opacity: 0.35 },
+  rescheduleDayText: { color: "#ddd", fontSize: 10, textTransform: "capitalize" },
+  rescheduleDayTextOn: { color: "#090909", fontWeight: "800" },
+  rescheduleInput: { minHeight: 42, color: "#fff", backgroundColor: "#191919", borderWidth: 1, borderColor: "#4a4a4a", borderRadius: 8, paddingHorizontal: 12, fontSize: 15 },
+  rescheduleSave: { alignItems: "center", justifyContent: "center", paddingHorizontal: 13, paddingVertical: 11, marginTop: 10, borderRadius: 8, backgroundColor: GOLD },
+  rescheduleSaveText: { color: "#080808", fontSize: 10, fontWeight: "800" },
+  reviewPanel: { marginTop: 15, padding: 12, borderRadius: 9, backgroundColor: "#111", borderWidth: 1, borderColor: "#3c3525" },
+  reviewHeading: { color: "#eee", fontSize: 12, fontWeight: "700", marginBottom: 7 },
+  ratingRow: { flexDirection: "row", gap: 6, marginBottom: 9 },
+  ratingStar: { color: "#555", fontSize: 27 },
+  ratingStarOn: { color: GOLD },
+  reviewInput: { minHeight: 75, color: "#fff", backgroundColor: "#191919", borderWidth: 1, borderColor: "#4a4a4a", borderRadius: 8, paddingHorizontal: 12, paddingVertical: 10, textAlignVertical: "top", fontSize: 13, marginBottom: 3 },
   savedCode: { color: GOLD, fontSize: 25, fontWeight: "800", letterSpacing: 2, marginTop: 6, marginBottom: 12 },
   savedLine: { color: "#eee", fontSize: 12, marginBottom: 7 },
   savedStatus: { color: GOLD, fontSize: 9, fontWeight: "700", letterSpacing: 1, marginTop: 6 },

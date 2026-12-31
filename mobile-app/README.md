@@ -36,6 +36,12 @@ Le résultat Android est un APK installable qui place l’icône Tovery sur l’
 Après une réservation de démonstration, le client la retrouve dans l’onglet **Mes réservations** avec son code, son service, la date, l’heure et l’opérateur choisi. Les données sont gardées localement sur le même téléphone, même après fermeture de la démo. Ce reçu est une preuve de réservation de démonstration; le paiement est simulé et aucune preuve de paiement réelle n’est créée.
 
 
+## Annulation, report et avis client
+
+Dans **Mes réservations**, le client peut annuler une réservation active ou la reporter lui-même à une date et une heure ouvertes. L’application vérifie la limite de 20 rendez-vous par jour, les heures d’ouverture et les doublons d’horaire, puis garde le même code de réservation. Après que le salon marque le rendez-vous comme terminé, le client peut attribuer une note et envoyer un commentaire. Les avis sont consultables dans l’onglet **Avis** de l’espace Tovery.
+
+Ces fonctions partagent le stockage local de la démo. Pour les synchroniser entre plusieurs téléphones, il faudra les relier à une base de données en ligne.
+
 ## Espace Tovery
 
 L’onglet **Tovery** présente les rendez-vous actifs, le code client, les coordonnées et le moyen de paiement de démonstration. Le bouton **Marquer servi** conserve le rendez-vous dans l’historique et libère une place. Le tableau de bord de cette démo partage le stockage local du téléphone; l’application officielle devra synchroniser ces données avec un serveur.
