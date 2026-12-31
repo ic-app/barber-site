@@ -105,7 +105,7 @@ export default function App() {
             ))}
 
             <View style={s.sectionHead}><Text style={s.sectionNo}>02</Text><Text style={s.sectionTitle}>Date et heure</Text></View>
-            <Text style={s.helper}>{activeCounts[0]}/20 places prises aujourd’hui. À 20, la journée est complète. Tovery libère une place quand le rendez-vous est terminé.</Text>
+            <Text style={s.helper}>{activeCounts[day]}/20 places prises ce jour. À 20, la journée est complète. Tovery libère une place quand le rendez-vous est terminé.</Text>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.days}>
               {days.map((d, idx) => (
                 <Pressable disabled={d.closed || activeCounts[idx] >= DAILY_CAPACITY} key={idx} onPress={() => { setDay(idx); setTime(""); }} style={[s.day, day === idx && s.dayOn, (d.closed || activeCounts[idx] >= DAILY_CAPACITY) && s.dayFull]}>
