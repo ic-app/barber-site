@@ -46,7 +46,7 @@ export default function App() {
   const [code, setCode] = useState("");
   const [savedReservations, setSavedReservations] = useState([]);
   const [showReservations, setShowReservations] = useState(false);
-  const [showAdmin, setShowAdmin] = useState(false);
+  const [role, setRole] = useState(null);
   const adminBookings = savedReservations.filter(item => item.status === "Confirmée" || item.status === "Reportée");
 
   useEffect(() => {
@@ -153,13 +153,26 @@ export default function App() {
           <View style={s.demoPill}><Text style={s.demoText}>DÉMO</Text></View>
         </View>
 
-        <View style={s.tabs}>
-          <Pressable onPress={() => { setShowReservations(false); setShowAdmin(false); }} style={[s.tab, !showReservations && !showAdmin && s.tabOn]}><Text style={[s.tabText, !showReservations && !showAdmin && s.tabTextOn]}>RÉSERVER</Text></Pressable>
-          <Pressable onPress={() => { setShowReservations(true); setShowAdmin(false); }} style={[s.tab, showReservations && s.tabOn]}><Text style={[s.tabText, showReservations && s.tabTextOn]}>MES RDV</Text></Pressable>
-          <Pressable onPress={() => { setShowReservations(false); setShowAdmin(true); }} style={[s.tab, showAdmin && s.tabOn]}><Text style={[s.tabText, showAdmin && s.tabTextOn]}>TOVERY</Text></Pressable>
-        </View>
-
-        {showAdmin ? (
+        {!role ? (
+          <View>
+            <Text style={s.kicker}>TOVERY · RÉSERVATION</Text>
+            <Text style={s.title}>Bienvenue.</Text>
+            <Text style={s.intro}>Choisis ton espace pour continuer.</Text>
+            <Pressable style={s.roleCard} onPress={() => { setRole("client"); setShowReservations(false); }}>
+              <Text style={s.roleEyebrow}>POUR LES CLIENTS</Text>
+              <Text style={s.roleTitle}>Réserver un rendez-vous</Text>
+              <Text style={s.roleCopy}>Choisir un service, une date et garder son code.</Text>
+            </Pressable>
+            <Pressable style={s.roleCard} onPress={() => setRole("admin")}>
+              <Text style={s.roleEyebrow}>ESPACE RÉSERVÉ AU SALON</Text>
+              <Text style={s.roleTitle}>Accès Tovery</Text>
+              <Text style={s.roleCopy}>Gérer les rendez-vous et libérer les places.</Text>
+            </Pressable>
+            <View style={s.notice}><Text style={s.noticeText}>Démo uniquement. L’accès admin sera protégé par un compte dans la version officielle.</Text></View>
+          </View>
+        ) : role === "admin" ? (
+          <View>
+            <Pressable style={s.switchRole} onPress={() => setRole(null)}><Text style={s.switchRoleText}>RETOUR AU CHOIX DE L’ESPACE</Text></Pressable>
           <View>
             <Text style={s.kicker}>ESPACE TOVERY</Text>
             <Text style={s.title}>Tableau de bord</Text>
@@ -177,7 +190,15 @@ export default function App() {
             ))}
             <View style={s.notice}><Text style={s.noticeText}>Les paiements et notifications sont simulés et enregistrés sur cet appareil.</Text></View>
           </View>
-        ) : showReservations ? (
+          </View>
+        ) : (
+          <>
+            <View style={s.tabs}>
+              <Pressable onPress={() => setShowReservations(false)} style={[s.tab, !showReservations && s.tabOn]}><Text style={[s.tabText, !showReservations && s.tabTextOn]}>RÉSERVER</Text></Pressable>
+              <Pressable onPress={() => setShowReservations(true)} style={[s.tab, showReservations && s.tabOn]}><Text style={[s.tabText, showReservations && s.tabTextOn]}>MES RDV ({savedReservations.length})</Text></Pressable>
+            </View>
+            <Pressable style={s.switchRole} onPress={() => { setRole(null); setShowReservations(false); }}><Text style={s.switchRoleText}>QUITTER L’ESPACE CLIENT</Text></Pressable>
+            {showReservations ? (
           <View>
             <Text style={s.kicker}>PREUVES DE RÉSERVATION</Text>
             <Text style={s.sectionTitle}>Mes rendez-vous</Text>
@@ -250,6 +271,8 @@ export default function App() {
             <Pressable style={s.button} onPress={confirmDemo}><Text style={s.buttonText}>SIMULER LE PAIEMENT ET RÉSERVER</Text></Pressable>
             <Text style={s.foot}>Tovery · 12e Rue, n° 672A · Limete Résidentiel</Text>
           </>
+          )}
+          </>
         )}
       </ScrollView>
     </SafeAreaView>
@@ -265,6 +288,12 @@ const s = StyleSheet.create({
   tabOn: { borderColor: GOLD, backgroundColor: "#17150e" },
   tabText: { color: "#999", fontSize: 9, fontWeight: "700", letterSpacing: 0.3 },
   tabTextOn: { color: GOLD },
+  roleCard: { padding: 18, marginTop: 13, borderWidth: 1, borderColor: "#4b4228", borderRadius: 12, backgroundColor: "#15130d" },
+  roleEyebrow: { color: GOLD, fontSize: 8, fontWeight: "700", letterSpacing: 1.3 },
+  roleTitle: { color: "#fff", fontSize: 18, fontWeight: "700", marginTop: 10 },
+  roleCopy: { color: "#aaa", fontSize: 11, lineHeight: 17, marginTop: 6 },
+  switchRole: { alignSelf: "flex-start", paddingVertical: 6, marginBottom: 14 },
+  switchRoleText: { color: "#a99a75", fontSize: 8, fontWeight: "700", letterSpacing: 0.8 },
   savedCard: { padding: 16, marginTop: 14, borderWidth: 1, borderColor: GOLD, borderRadius: 12, backgroundColor: "#15130d" },
   savedCode: { color: GOLD, fontSize: 25, fontWeight: "800", letterSpacing: 2, marginTop: 6, marginBottom: 12 },
   savedLine: { color: "#eee", fontSize: 12, marginBottom: 7 },
