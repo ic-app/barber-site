@@ -225,7 +225,7 @@ export default function App() {
           <View style={s.logo}><Text style={s.logoT}>T</Text></View>
           <View style={{ flex: 1 }}><Text style={s.brand}>TOVERY</Text><Text style={s.subbrand}>BARBER & BEAUTY · KINSHASA</Text></View>
           {role ? <Pressable accessibilityRole="button" accessibilityLabel="Retour" style={s.headerBack} onPress={() => {
-            if (role === "client" && (showReservations || showSalon)) { setShowReservations(false); setShowSalon(false); }
+            if (role === "client" && (showReservations || showSalon || showGallery)) { setShowReservations(false); setShowSalon(false); setShowGallery(false); }
             else { setRole(null); setShowReservations(false); }
           }}><Text style={s.headerBackText}>RETOUR</Text></Pressable> : null}
           <View style={s.demoPill}><Text style={s.demoText}>DÉMO</Text></View>
@@ -239,7 +239,7 @@ export default function App() {
             <Text style={s.kicker}>TOVERY · RÉSERVATION</Text>
             <Text style={s.title}>Bienvenue.</Text>
             <Text style={s.intro}>Choisis ton espace pour continuer.</Text>
-            <Pressable style={s.roleCard} onPress={() => { setRole("client"); setShowReservations(false); }}>
+            <Pressable style={s.roleCard} onPress={() => { setRole("client"); setShowReservations(false); setShowSalon(false); setShowGallery(false); }}>
               <Text style={s.roleEyebrow}>POUR LES CLIENTS</Text>
               <Text style={s.roleTitle}>Réserver un rendez-vous</Text>
               <Text style={s.roleCopy}>Choisir un service, une date et garder son code.</Text>
@@ -310,7 +310,7 @@ export default function App() {
               <Pressable onPress={() => { setShowGallery(true); setShowReservations(false); setShowSalon(false); }} style={[s.tab, showGallery && s.tabOn]}><Text style={[s.tabText, showGallery && s.tabTextOn]}>GALERIE</Text></Pressable>
               <Pressable onPress={() => { setShowSalon(true); setShowReservations(false); setShowGallery(false); }} style={[s.tab, showSalon && s.tabOn]}><Text style={[s.tabText, showSalon && s.tabTextOn]}>SALON</Text></Pressable>
             </View>
-            <Pressable style={s.switchRole} onPress={() => { setRole(null); setShowReservations(false); }}><Text style={s.switchRoleText}>QUITTER L’ESPACE CLIENT</Text></Pressable>
+            <Pressable style={s.switchRole} onPress={() => { setRole(null); setShowReservations(false); setShowSalon(false); setShowGallery(false); }}><Text style={s.switchRoleText}>QUITTER L’ESPACE CLIENT</Text></Pressable>
             {showGallery ? (
               <View>
                 <Text style={s.kicker}>INSPIRATIONS TOVERY</Text>
