@@ -190,6 +190,7 @@ export default function App() {
             ))}
             <View style={s.notice}><Text style={s.noticeText}>Les paiements et notifications sont simulés et enregistrés sur cet appareil.</Text></View>
           </View>
+          </View>
         ) : (
           <>
             <View style={s.tabs}>
