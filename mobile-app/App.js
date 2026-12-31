@@ -1,11 +1,13 @@
 import React, { useEffect, useMemo, useState } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import * as ImagePicker from "expo-image-picker";
 import { SafeAreaView, ScrollView, StatusBar, StyleSheet, Text, Pressable, View, TextInput, Alert, BackHandler, Linking, ImageBackground, Image } from "react-native";
 
 const GOLD = "#d7b45a";
 const DAILY_CAPACITY = 20;
 const RESERVATIONS_KEY = "tovery.demo.reservations";
 const SETTINGS_KEY = "tovery.demo.settings";
+const GALLERY_KEY = "tovery.demo.published-gallery";
 const services = [
   { id: "coupe_degrade", name: "Coupe dégradée", duration: "30 min", image: "https://images.unsplash.com/photo-1590571420194-66d9c0cf4475?auto=format&fit=crop&w=500&q=80" },
   { id: "coupe_signature", name: "Coupe signature", duration: "30 min", image: "https://images.unsplash.com/photo-1590571420194-66d9c0cf4475?auto=format&fit=crop&w=500&q=80" },
@@ -60,7 +62,11 @@ export default function App() {
   const [showGallery, setShowGallery] = useState(false);
   const [role, setRole] = useState(null);
   const [adminView, setAdminView] = useState("dashboard");
-  const [prices, setPrices] = useState({ coupe_degrade: "", coupe_signature: "", coupe_barbe: "", barbe_sculptee: "", contours_precis: "", degrade_barbe: "", degrade_classique: "" });
+  const [publishedPhotos, setPublishedPhotos] = useState(galleryPhotos);
+  const [draftPhoto, setDraftPhoto] = useState(null);
+  const [draftTitle, setDraftTitle] = useState("");
+  const [draftService, setDraftService] = useState("coupe_degrade");
+  const [prices, setPrices] =({ coupe_degrade: "", coupe_signature: "", coupe_barbe: "", barbe_sculptee: "", contours_precis: "", degrade_barbe: "", degrade_classique: "" });
   const [salonProfile, setSalonProfile] = useState({
     phone: "0991254990",
     address: "12e Rue, n° 672A, Limete Résidentiel, Kinshasa",
@@ -71,6 +77,12 @@ export default function App() {
   useEffect(() => {
     AsyncStorage.getItem(RESERVATIONS_KEY).then(raw => {
       if (raw) setSavedReservations(JSON.parse(raw));
+    }).catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    AsyncStorage.getItem(GALLERY_KEY).then(raw => {
+      if (raw) setPublishedPhotos(JSON.parse(raw));
     }).catch(() => {});
   }, []);
 
@@ -112,6 +124,50 @@ export default function App() {
       Alert.alert("Réglages enregistrés", "Ces réglages sont gardés sur cet appareil pour la démo.");
     } catch {
       Alert.alert("Enregistrement impossible", "Les réglages n’ont pas pu être enregistrés.");
+    }
+  }
+
+  async function pickGalleryPhoto() {
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ["images"],
+      allowsEditing: true,
+      quality: 0.65,
+      base64: true
+    });
+    if (result.canceled || !result.assets?.[0]) return;
+    const asset = result.assets[0];
+    const uri = asset.base64
+      ? "data:" + (asset.mimeType || "image/jpeg") + ";base64," + asset.base64
+      : asset.uri;
+    setDraftPhoto({ uri });
+    setDraftTitle("Nouvelle prestation");
+    setDraftService(service);
+  }
+
+  async function publishGalleryPhoto() {
+    if (!draftPhoto || !draftTitle.trim()) {
+      Alert.alert("Photo incomplète", "Choisis une photo et écris son nom avant de publier.");
+      return;
+    }
+    const next = [{ id: "published-" + Date.now(), title: draftTitle.trim(), service: draftService, uri: draftPhoto.uri, userUploaded: true }, ...publishedPhotos];
+    try {
+      await AsyncStorage.setItem(GALLERY_KEY, JSON.stringify(next));
+      setPublishedPhotos(next);
+      setDraftPhoto(null);
+      setDraftTitle("");
+      Alert.alert("Photo publiée", "Elle est maintenant visible dans la galerie client de cette démo.");
+    } catch {
+      Alert.alert("Publication impossible", "La photo est trop volumineuse pour le stockage local de la démo. Essaie une image plus petite.");
+    }
+  }
+
+  async function removePublishedPhoto(item) {
+    const next = publishedPhotos.filter(photo => photo.id !== item.id);
+    try {
+      await AsyncStorage.setItem(GALLERY_KEY, JSON.stringify(next));
+      setPublishedPhotos(next);
+    } catch {
+      Alert.alert("Action impossible", "La galerie n’a pas pu être mise à jour.");
     }
   }
 
