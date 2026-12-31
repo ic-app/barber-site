@@ -76,7 +76,7 @@ export default function App() {
   useEffect(() => {
     if (!role) return;
     const subscription = BackHandler.addEventListener("hardwareBackPress", () => {
-      if (role === "client" && showReservations) setShowReservations(false);
+      if (role === "client" && (showReservations || showSalon)) { setShowReservations(false); setShowSalon(false); }
       else {
         setRole(null);
         setShowReservations(false);
@@ -281,10 +281,18 @@ export default function App() {
           <>
             <View style={s.tabs}>
               <Pressable onPress={() => setShowReservations(false)} style={[s.tab, !showReservations && s.tabOn]}><Text style={[s.tabText, !showReservations && s.tabTextOn]}>RÉSERVER</Text></Pressable>
-              <Pressable onPress={() => setShowReservations(true)} style={[s.tab, showReservations && s.tabOn]}><Text style={[s.tabText, showReservations && s.tabTextOn]}>MES RDV ({savedReservations.length})</Text></Pressable>
+              <Pressable onPress={() => { setShowReservations(true); setShowSalon(false); }} style={[s.tab, showReservations && !showSalon && s.tabOn]}><Text style={[s.tabText, showReservations && !showSalon && s.tabTextOn]}>MES RDV ({savedReservations.length})</Text></Pressable>
+              <Pressable onPress={() => { setShowSalon(true); setShowReservations(false); }} style={[s.tab, showSalon && s.tabOn]}><Text style={[s.tabText, showSalon && s.tabTextOn]}>SALON</Text></Pressable>
             </View>
             <Pressable style={s.switchRole} onPress={() => { setRole(null); setShowReservations(false); }}><Text style={s.switchRoleText}>QUITTER L’ESPACE CLIENT</Text></Pressable>
-            {showReservations ? (
+            {showSalon ? (
+              <View>
+                <Text style={s.kicker}>TOVERY · KINSHASA</Text><Text style={s.title}>Le salon</Text>
+                <View style={s.adminSummary}><Text style={s.adminSummaryLabel}>ADRESSE</Text><Text style={s.adminSummaryValue}>{salonProfile.address}</Text><Text style={s.adminSummaryLabel}>TÉLÉPHONE</Text><Text style={s.adminSummaryValue}>{salonProfile.phone}</Text><Text style={s.adminSummaryLabel}>HORAIRES</Text><Text style={s.adminSummaryValue}>{salonProfile.hours}</Text></View>
+                <Pressable style={s.button} onPress={() => Alert.alert("Itinéraire", "L’ouverture de la carte sera activée dans la version connectée.")}><Text style={s.buttonText}>VOIR L’ITINÉRAIRE</Text></Pressable>
+                <View style={s.notice}><Text style={s.noticeText}>Paiement sécurisé et notifications automatiques : intégration à activer avec les comptes officiels du salon.</Text></View>
+              </View>
+            ) : showReservations ? (
           <View>
             <Text style={s.kicker}>PREUVES DE RÉSERVATION</Text>
             <Text style={s.sectionTitle}>Mes rendez-vous</Text>
@@ -295,6 +303,10 @@ export default function App() {
                 <Text style={s.savedLine}>{dayLabel(new Date(item.date))} · {item.time}</Text>
                 <Text style={s.savedLine}>{item.provider} · paiement de démo</Text>
                 <Text style={s.savedStatus}>STATUT · {item.status.toUpperCase()}</Text>
+                {["Confirmée", "Reportée"].includes(item.status) ? <View style={s.clientActions}>
+                  <Pressable style={s.smallAction} onPress={() => Alert.alert("Annuler le rendez-vous ?", "La place sera libérée dans la démo.", [{ text: "Garder", style: "cancel" }, { text: "Annuler", style: "destructive", onPress: () => updateBookingStatus(item, "Annulée") }])}><Text style={s.smallActionText}>ANNULER</Text></Pressable>
+                  <Pressable style={s.smallAction} onPress={() => updateBookingStatus(item, "Changement demandé")}><Text style={s.smallActionText}>DEMANDER UN AUTRE HORAIRE</Text></Pressable>
+                </View> : null}
               </View>
             ))}
             <View style={s.notice}><Text style={s.noticeText}>La démo garde ces informations sur ce téléphone. Le paiement affiché est simulé.</Text></View>
@@ -307,7 +319,7 @@ export default function App() {
             <Text style={s.successCopy}>{rescheduled ? "Rendez-vous reporté au même jour et à la même heure la semaine prochaine." : "Voici ton code à présenter au salon."}</Text>
             <View style={s.codeBox}><Text style={s.codeLabel}>CODE DE VALIDATION</Text><Text style={s.code}>{code}</Text></View>
             <View style={s.receipt}>
-              <Text style={s.receiptLine}>{services.find(x => x.id === service)?.name}</Text>
+              <Text style={s.receiptLine}>{services.find(x => x.id === service)?.name} · {prices[service] ? prices[service] + " CDF" : "prix à confirmer"}</Text>
               <Text style={s.receiptLine}>{dayLabel(days[day].date)} · {time}</Text>
               <Text style={s.receiptLine}>{provider} · paiement simulé</Text>
             </View>
@@ -326,7 +338,7 @@ export default function App() {
             {services.map(item => (
               <Pressable key={item.id} onPress={() => setService(item.id)} style={[s.service, service === item.id && s.selected]}>
                 <View style={[s.radio, service === item.id && s.radioOn]}>{service === item.id && <View style={s.radioDot} />}</View>
-                <View style={{ flex: 1 }}><Text style={s.serviceName}>{item.name}</Text><Text style={s.serviceMeta}>{item.duration} · tarif à confirmer</Text></View>
+                <View style={{ flex: 1 }}><Text style={s.serviceName}>{item.name}</Text><Text style={s.serviceMeta}>{item.duration} · {prices[item.id] ? prices[item.id] + " CDF" : "tarif à confirmer"}</Text></View>
                 
               </Pressable>
             ))}
@@ -381,6 +393,13 @@ const s = StyleSheet.create({
   switchRole: { alignSelf: "flex-start", paddingVertical: 6, marginBottom: 14 },
   switchRoleText: { color: "#a99a75", fontSize: 8, fontWeight: "700", letterSpacing: 0.8 },
   savedCard: { padding: 16, marginTop: 14, borderWidth: 1, borderColor: GOLD, borderRadius: 12, backgroundColor: "#15130d" },
+  calendarDay: { padding: 12, marginTop: 9, borderWidth: 1, borderColor: "#333", borderRadius: 10, backgroundColor: "#111" },
+  calendarDate: { color: GOLD, fontSize: 12, fontWeight: "700", marginBottom: 7, textTransform: "capitalize" },
+  calendarEmpty: { color: "#888", fontSize: 11 },
+  settingLabel: { color: "#ddd", fontSize: 12, marginBottom: 6, marginTop: 10 },
+  clientActions: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 12 },
+  smallAction: { borderWidth: 1, borderColor: "#555", borderRadius: 8, padding: 9 },
+  smallActionText: { color: "#ddd", fontSize: 9, fontWeight: "700" },
   savedCode: { color: GOLD, fontSize: 25, fontWeight: "800", letterSpacing: 2, marginTop: 6, marginBottom: 12 },
   savedLine: { color: "#eee", fontSize: 12, marginBottom: 7 },
   savedStatus: { color: GOLD, fontSize: 9, fontWeight: "700", letterSpacing: 1, marginTop: 6 },
