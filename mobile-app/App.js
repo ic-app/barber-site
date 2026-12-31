@@ -11,6 +11,11 @@ const services = [
 ];
 const providers = ["M-Pesa", "Orange Money", "Airtel Money", "Afrimoney"];
 const times = ["08:00", "09:30", "11:00", "13:30", "15:00", "17:30"];
+function lastBookingTime(date) {
+  if (date.getDay() === 5) return "20:30";
+  if (date.getDay() === 6) return "21:00";
+  return "19:30";
+}
 
 function dayLabel(date) {
   return date.toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short" });
@@ -36,6 +41,18 @@ export default function App() {
   const [phone, setPhone] = useState("");
   const [confirmed, setConfirmed] = useState(false);
   const [code, setCode] = useState("");
+  const dayTimes = useMemo(() => {
+    const selected = days[day];
+    if (!selected || selected.closed) return [];
+    const cutoff = lastBookingTime(selected.date);
+    const list = [...times.filter(t => t < cutoff), cutoff];
+    const now = new Date();
+    if (selected.date.toDateString() === now.toDateString()) {
+      const current = now.toTimeString().slice(0, 5);
+      return list.filter(t => t > current);
+    }
+    return list;
+  }, [days, day]);
 
   function confirmDemo() {
     if (!name.trim() || phone.trim().length < 9 || !time) {
@@ -105,7 +122,7 @@ export default function App() {
             ))}
 
             <View style={s.sectionHead}><Text style={s.sectionNo}>02</Text><Text style={s.sectionTitle}>Date et heure</Text></View>
-            <Text style={s.helper}>{activeCounts[day]}/20 places prises ce jour. À 20, la journée est complète. Tovery libère une place quand le rendez-vous est terminé.</Text>
+            <Text style={s.helper}>{activeCounts[day]}/20 places prises. Réservation possible jusqu’à {lastBookingTime(days[day].date)}. Le dimanche, le salon est fermé.</Text>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.days}>
               {days.map((d, idx) => (
                 <Pressable disabled={d.closed || activeCounts[idx] >= DAILY_CAPACITY} key={idx} onPress={() => { setDay(idx); setTime(""); }} style={[s.day, day === idx && s.dayOn, (d.closed || activeCounts[idx] >= DAILY_CAPACITY) && s.dayFull]}>
@@ -115,7 +132,7 @@ export default function App() {
               ))}
             </ScrollView>
             <View style={s.timeGrid}>
-              {times.map(t => <Pressable key={t} onPress={() => setTime(t)} style={[s.time, time === t && s.timeOn]}><Text style={[s.timeText, time === t && s.timeTextOn]}>{t}</Text></Pressable>)}
+              {dayTimes.map(t => <Pressable key={t} onPress={() => setTime(t)} style={[s.time, time === t && s.timeOn]}><Text style={[s.timeText, time === t && s.timeTextOn]}>{t}</Text></Pressable>)}
             </View>
 
             <View style={s.sectionHead}><Text style={s.sectionNo}>03</Text><Text style={s.sectionTitle}>Tes coordonnées</Text></View>
