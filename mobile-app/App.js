@@ -36,6 +36,22 @@ export default function App() {
   const [activeCounts, setActiveCounts] = useState(() => days.map((d, i) => i === 0 ? 19 : 0));
   const [reservedSlots, setReservedSlots] = useState([]);
   const [time, setTime] = useState("");
+  const dayTimes = useMemo(() => {
+    const selected = days[day];
+    if (!selected || selected.closed || activeCounts[day] >= DAILY_CAPACITY) return [];
+    const [endHour, endMinute] = lastBookingTime(selected.date).split(":").map(Number);
+    const end = endHour * 60 + endMinute;
+    const isToday = selected.date.toDateString() === new Date().toDateString();
+    const now = new Date().toTimeString().slice(0, 5);
+    const available = [];
+    for (let minute = 7 * 60 + 30; minute <= end; minute += 30) {
+      const option = String(Math.floor(minute / 60)).padStart(2, "0") + ":" + String(minute % 60).padStart(2, "0");
+      const key = selected.date.toDateString() + "|" + option;
+      if ((isToday && option <= now) || reservedSlots.includes(key)) continue;
+      available.push(option);
+    }
+    return available;
+  }, [days, day, activeCounts, reservedSlots]);
   const [provider, setProvider] = useState("M-Pesa");
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
@@ -48,11 +64,9 @@ export default function App() {
       return;
     }
     const selectedDay = days[day];
-    const formattedTime = /^([01]\d|2[0-3]):[0-5]\d$/.test(time);
-    const isToday = selectedDay.date.toDateString() === new Date().toDateString();
-    const currentTime = new Date().toTimeString().slice(0, 5);
-    if (selectedDay.closed || !formattedTime || time < "07:30" || time > lastBookingTime(selectedDay.date) || (isToday && time <= currentTime)) {
-      Alert.alert("Heure non disponible", `Saisis une heure valide entre 07:30 et ${lastBookingTime(selectedDay.date)}.`);
+    if (selectedDay.closed || !dayTimes.includes(time)) {
+      Alert.alert("Heure non disponible", "Ce créneau n’est plus disponible. Choisis une heure proposée.");
+      setTime("");
       return;
     }
     const slotKey = selectedDay.date.toDateString() + "|" + time;
@@ -159,8 +173,11 @@ export default function App() {
                 </Pressable>
               ))}
             </ScrollView>
-            <Text style={s.helper}>Saisis une heure au format HH:MM entre 07:30 et {lastBookingTime(days[day].date)}. Une seule réservation est possible par heure et par jour.</Text>
-            <TextInput value={time} onChangeText={value => setTime(value.replace(/[^0-9:]/g, "").slice(0, 5))} placeholder="Ex. 18:45" placeholderTextColor="#777" keyboardType="numbers-and-punctuation" maxLength={5} style={s.input} />
+            <Text style={s.helper}>Choisis une heure disponible jusqu’à {lastBookingTime(days[day].date)}. Les horaires déjà réservés ne sont pas proposés.</Text>
+            <View style={s.timeGrid}>
+              {dayTimes.map(t => <Pressable key={t} onPress={() => setTime(t)} style={[s.time, time === t && s.timeOn]}><Text style={[s.timeText, time === t && s.timeTextOn]}>{t}</Text></Pressable>)}
+            </View>
+            {dayTimes.length === 0 && <Text style={s.helper}>Aucune heure disponible pour cette journée. Choisis une autre date.</Text>}
 
             <View style={s.sectionHead}><Text style={s.sectionNo}>03</Text><Text style={s.sectionTitle}>Tes coordonnées</Text></View>
             <TextInput value={name} onChangeText={setName} placeholder="Nom complet" placeholderTextColor="#777" style={s.input} />
