@@ -29,3 +29,8 @@ npx eas-cli build --platform android --profile preview
 ```
 
 Le résultat Android est un APK installable qui place l’icône Tovery sur l’écran d’accueil. Pour créer une version iPhone installable, lancer `npx eas-cli build --platform ios --profile preview`; la distribution iPhone nécessite les identifiants et certificats Apple adaptés. Ces builds sont des démonstrations; les paiements restent simulés.
+
+
+## Mes réservations
+
+Après une réservation de démonstration, le client la retrouve dans l’onglet **Mes réservations** avec son code, son service, la date, l’heure et l’opérateur choisi. Les données sont gardées localement sur le même téléphone, même après fermeture de la démo. Ce reçu est une preuve de réservation de démonstration; le paiement est simulé et aucune preuve de paiement réelle n’est créée.
