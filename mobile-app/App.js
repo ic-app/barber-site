@@ -203,7 +203,7 @@ export default function App() {
           <View style={s.logo}><Text style={s.logoT}>T</Text></View>
           <View style={{ flex: 1 }}><Text style={s.brand}>TOVERY</Text><Text style={s.subbrand}>BARBER & BEAUTY · KINSHASA</Text></View>
           {role ? <Pressable accessibilityRole="button" accessibilityLabel="Retour" style={s.headerBack} onPress={() => {
-            if (role === "client" && showReservations) setShowReservations(false);
+            if (role === "client" && (showReservations || showSalon)) { setShowReservations(false); setShowSalon(false); }
             else { setRole(null); setShowReservations(false); }
           }}><Text style={s.headerBackText}>RETOUR</Text></Pressable> : null}
           <View style={s.demoPill}><Text style={s.demoText}>DÉMO</Text></View>
@@ -280,7 +280,7 @@ export default function App() {
         ) : (
           <>
             <View style={s.tabs}>
-              <Pressable onPress={() => setShowReservations(false)} style={[s.tab, !showReservations && s.tabOn]}><Text style={[s.tabText, !showReservations && s.tabTextOn]}>RÉSERVER</Text></Pressable>
+              <Pressable onPress={() => { setShowReservations(false); setShowSalon(false); }} style={[s.tab, !showReservations && !showSalon && s.tabOn]}><Text style={[s.tabText, !showReservations && !showSalon && s.tabTextOn]}>RÉSERVER</Text></Pressable>
               <Pressable onPress={() => { setShowReservations(true); setShowSalon(false); }} style={[s.tab, showReservations && !showSalon && s.tabOn]}><Text style={[s.tabText, showReservations && !showSalon && s.tabTextOn]}>MES RDV ({savedReservations.length})</Text></Pressable>
               <Pressable onPress={() => { setShowSalon(true); setShowReservations(false); }} style={[s.tab, showSalon && s.tabOn]}><Text style={[s.tabText, showSalon && s.tabTextOn]}>SALON</Text></Pressable>
             </View>
