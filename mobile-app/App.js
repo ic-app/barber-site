@@ -10,8 +10,7 @@ const services = [
   { id: "beaute", name: "Soin beauté", duration: "45 min" }
 ];
 const providers = ["M-Pesa", "Orange Money", "Airtel Money", "Afrimoney"];
-const times = ["08:00", "09:30", "11:00", "13:30", "15:00", "17:30"];
-function lastBookingTime(date) {
+ function lastBookingTime(date) {
   if (date.getDay() === 5) return "20:30";
   if (date.getDay() === 6) return "21:00";
   return "19:30";
@@ -42,22 +41,17 @@ export default function App() {
   const [confirmed, setConfirmed] = useState(false);
   const [rescheduled, setRescheduled] = useState(false);
   const [code, setCode] = useState("");
-  const dayTimes = useMemo(() => {
-    const selected = days[day];
-    if (!selected || selected.closed) return [];
-    const cutoff = lastBookingTime(selected.date);
-    const list = [...times.filter(t => t < cutoff), cutoff];
-    const now = new Date();
-    if (selected.date.toDateString() === now.toDateString()) {
-      const current = now.toTimeString().slice(0, 5);
-      return list.filter(t => t > current);
-    }
-    return list;
-  }, [days, day]);
-
   function confirmDemo() {
     if (!name.trim() || phone.trim().length < 9 || !time) {
       Alert.alert("Il manque une information", "Ajoute ton nom, ton numéro et choisis une heure.");
+      return;
+    }
+    const selectedDay = days[day];
+    const formattedTime = /^([01]\d|2[0-3]):[0-5]\d$/.test(time);
+    const isToday = selectedDay.date.toDateString() === new Date().toDateString();
+    const currentTime = new Date().toTimeString().slice(0, 5);
+    if (selectedDay.closed || !formattedTime || time < "07:30" || time > lastBookingTime(selectedDay.date) || (isToday && time <= currentTime)) {
+      Alert.alert("Heure non disponible", `Saisis une heure valide entre 07:30 et ${lastBookingTime(selectedDay.date)}.`);
       return;
     }
     if (activeCounts[day] >= DAILY_CAPACITY) {
@@ -151,9 +145,8 @@ export default function App() {
                 </Pressable>
               ))}
             </ScrollView>
-            <View style={s.timeGrid}>
-              {dayTimes.map(t => <Pressable key={t} onPress={() => setTime(t)} style={[s.time, time === t && s.timeOn]}><Text style={[s.timeText, time === t && s.timeTextOn]}>{t}</Text></Pressable>)}
-            </View>
+            <Text style={s.helper}>Saisis une heure au format HH:MM entre 07:30 et {lastBookingTime(days[day].date)}.</Text>
+            <TextInput value={time} onChangeText={value => setTime(value.replace(/[^0-9:]/g, "").slice(0, 5))} placeholder="Ex. 18:45" placeholderTextColor="#777" keyboardType="numbers-and-punctuation" maxLength={5} style={s.input} />
 
             <View style={s.sectionHead}><Text style={s.sectionNo}>03</Text><Text style={s.sectionTitle}>Tes coordonnées</Text></View>
             <TextInput value={name} onChangeText={setName} placeholder="Nom complet" placeholderTextColor="#777" style={s.input} />
