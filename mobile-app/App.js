@@ -47,7 +47,7 @@ export default function App() {
       return;
     }
     const selectedDay = days[day];
-    const formattedTime = /^([01]\\d|2[0-3]):[0-5]\\d$/.test(time);
+    const formattedTime = /^([01]\d|2[0-3]):[0-5]\d$/.test(time);
     const isToday = selectedDay.date.toDateString() === new Date().toDateString();
     const currentTime = new Date().toTimeString().slice(0, 5);
     if (selectedDay.closed || !formattedTime || time < "07:30" || time > lastBookingTime(selectedDay.date) || (isToday && time <= currentTime)) {
