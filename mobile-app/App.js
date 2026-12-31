@@ -1,8 +1,10 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { SafeAreaView, ScrollView, StatusBar, StyleSheet, Text, Pressable, View, TextInput, Alert } from "react-native";
 
 const GOLD = "#d7b45a";
 const DAILY_CAPACITY = 20;
+const RESERVATIONS_KEY = "tovery.demo.reservations";
 const services = [
   { id: "coupe", name: "Coupe signature", duration: "30 min" },
   { id: "barbe", name: "Taille de barbe", duration: "20 min" },
@@ -42,7 +44,25 @@ export default function App() {
   const [confirmed, setConfirmed] = useState(false);
   const [rescheduled, setRescheduled] = useState(false);
   const [code, setCode] = useState("");
-  function confirmDemo() {
+  const [savedReservations, setSavedReservations] = useState([]);
+  const [showReservations, setShowReservations] = useState(false);
+
+  useEffect(() => {
+    AsyncStorage.getItem(RESERVATIONS_KEY).then(raw => {
+      if (raw) setSavedReservations(JSON.parse(raw));
+    }).catch(() => {});
+  }, []);
+
+  async function saveReservations(next) {
+    setSavedReservations(next);
+    try {
+      await AsyncStorage.setItem(RESERVATIONS_KEY, JSON.stringify(next));
+    } catch {
+      Alert.alert("Enregistrement impossible", "La réservation ne peut pas être gardée sur cet appareil.");
+    }
+  }
+
+  async function confirmDemo() {
     if (!name.trim() || phone.trim().length < 9 || !time) {
       Alert.alert("Il manque une information", "Ajoute ton nom, ton numéro et choisis une heure.");
       return;
@@ -66,7 +86,10 @@ export default function App() {
     }
     setActiveCounts(counts => counts.map((count, idx) => idx === day ? count + 1 : count));
     setReservedSlots(slots => [...slots, slotKey]);
-    setCode("TOV-" + Math.floor(100000 + Math.random() * 900000));
+    const reservationCode = "TOV-" + Math.floor(100000 + Math.random() * 900000);
+    const booking = { code: reservationCode, name: name.trim(), service: services.find(item => item.id === service)?.name, date: selectedDay.date.toISOString(), time, provider, status: "Confirmée" };
+    await saveReservations([booking, ...savedReservations]);
+    setCode(reservationCode);
     setConfirmed(true);
   }
   function reset() {
@@ -75,7 +98,7 @@ export default function App() {
     setTime("");
     setCode("");
   }
-  function reportNextWeek() {
+  async function reportNextWeek() {
     const nextDate = new Date(days[day].date);
     nextDate.setDate(nextDate.getDate() + 7);
     const nextIndex = days.findIndex(d => d.date.toDateString() === nextDate.toDateString());
@@ -84,6 +107,7 @@ export default function App() {
     if (nextIndex < 0 || days[nextIndex].closed || activeCounts[nextIndex] >= DAILY_CAPACITY || reservedSlots.includes(nextKey)) {
       setActiveCounts(counts => counts.map((count, idx) => idx === day ? Math.max(0, count - 1) : count));
       setReservedSlots(slots => slots.filter(slot => slot !== currentKey));
+      await saveReservations(savedReservations.map(item => item.code === code ? { ...item, status: "Annulée" } : item));
       setConfirmed(false);
       setTime("");
       setCode("");
@@ -94,12 +118,14 @@ export default function App() {
     setReservedSlots(slots => [...slots.filter(slot => slot !== currentKey), nextKey]);
     setDay(nextIndex);
     setRescheduled(true);
+    await saveReservations(savedReservations.map(item => item.code === code ? { ...item, date: nextDate.toISOString(), status: "Reportée" } : item));
     Alert.alert("Rendez-vous reporté", "Même jour et même heure la semaine prochaine. L’ancien créneau est libéré.");
   }
-  function finishAppointment() {
+  async function finishAppointment() {
     const completedKey = days[day].date.toDateString() + "|" + time;
     setActiveCounts(counts => counts.map((count, idx) => idx === day ? Math.max(0, count - 1) : count));
     setReservedSlots(slots => slots.filter(slot => slot !== completedKey));
+    await saveReservations(savedReservations.map(item => item.code === code ? { ...item, status: "Terminée" } : item));
     setConfirmed(false);
     setRescheduled(false);
     setTime("");
@@ -117,7 +143,27 @@ export default function App() {
           <View style={s.demoPill}><Text style={s.demoText}>DÉMO</Text></View>
         </View>
 
-        {confirmed ? (
+        <View style={s.tabs}>
+          <Pressable onPress={() => setShowReservations(false)} style={[s.tab, !showReservations && s.tabOn]}><Text style={[s.tabText, !showReservations && s.tabTextOn]}>RÉSERVER</Text></Pressable>
+          <Pressable onPress={() => setShowReservations(true)} style={[s.tab, showReservations && s.tabOn]}><Text style={[s.tabText, showReservations && s.tabTextOn]}>MES RÉSERVATIONS ({savedReservations.length})</Text></Pressable>
+        </View>
+
+        {showReservations ? (
+          <View>
+            <Text style={s.kicker}>PREUVES DE RÉSERVATION</Text>
+            <Text style={s.sectionTitle}>Mes rendez-vous</Text>
+            {savedReservations.length === 0 ? <Text style={s.helper}>Aucune réservation enregistrée sur cet appareil.</Text> : savedReservations.map(item => (
+              <View key={item.code} style={s.savedCard}>
+                <Text style={s.codeLabel}>CODE DE RÉSERVATION</Text><Text style={s.savedCode}>{item.code}</Text>
+                <Text style={s.savedLine}>{item.service}</Text>
+                <Text style={s.savedLine}>{dayLabel(new Date(item.date))} · {item.time}</Text>
+                <Text style={s.savedLine}>{item.provider} · paiement de démo</Text>
+                <Text style={s.savedStatus}>STATUT · {item.status.toUpperCase()}</Text>
+              </View>
+            ))}
+            <View style={s.notice}><Text style={s.noticeText}>La démo garde ces informations sur ce téléphone. Le paiement affiché est simulé.</Text></View>
+          </View>
+        ) : confirmed ? (
           <View style={s.success}>
             <Text style={s.kicker}>RENDEZ-VOUS CONFIRMÉ</Text>
             <Text style={s.check}>✓</Text>
@@ -184,7 +230,16 @@ export default function App() {
 const s = StyleSheet.create({
   safe: { flex: 1, backgroundColor: "#090909" },
   page: { paddingHorizontal: 22, paddingBottom: 42 },
-  top: { height: 68, flexDirection: "row", alignItems: "center", gap: 12, borderBottomWidth: 1, borderBottomColor: "#292929", marginBottom: 30 },
+  top: { height: 68, flexDirection: "row", alignItems: "center", gap: 12, borderBottomWidth: 1, borderBottomColor: "#292929", marginBottom: 15 },
+  tabs: { flexDirection: "row", gap: 8, marginBottom: 24 },
+  tab: { flex: 1, minHeight: 38, alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: "#333", borderRadius: 8, paddingHorizontal: 5 },
+  tabOn: { borderColor: GOLD, backgroundColor: "#17150e" },
+  tabText: { color: "#999", fontSize: 9, fontWeight: "700", letterSpacing: 0.3 },
+  tabTextOn: { color: GOLD },
+  savedCard: { padding: 16, marginTop: 14, borderWidth: 1, borderColor: GOLD, borderRadius: 12, backgroundColor: "#15130d" },
+  savedCode: { color: GOLD, fontSize: 25, fontWeight: "800", letterSpacing: 2, marginTop: 6, marginBottom: 12 },
+  savedLine: { color: "#eee", fontSize: 12, marginBottom: 7 },
+  savedStatus: { color: GOLD, fontSize: 9, fontWeight: "700", letterSpacing: 1, marginTop: 6 },
   logo: { width: 40, height: 40, borderWidth: 1, borderColor: GOLD, borderRadius: 20, alignItems: "center", justifyContent: "center" },
   logoT: { color: GOLD, fontSize: 23, fontWeight: "700" },
   brand: { color: "#fff", fontSize: 13, fontWeight: "800", letterSpacing: 3 },
