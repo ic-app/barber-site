@@ -34,6 +34,7 @@ export default function App() {
   const [service, setService] = useState("coupe");
   const [day, setDay] = useState(days.findIndex(d => !d.closed));
   const [activeCounts, setActiveCounts] = useState(() => days.map((d, i) => i === 0 ? 19 : 0));
+  const [reservedSlots, setReservedSlots] = useState([]);
   const [time, setTime] = useState("");
   const [provider, setProvider] = useState("M-Pesa");
   const [name, setName] = useState("");
@@ -54,11 +55,17 @@ export default function App() {
       Alert.alert("Heure non disponible", `Saisis une heure valide entre 07:30 et ${lastBookingTime(selectedDay.date)}.`);
       return;
     }
+    const slotKey = selectedDay.date.toDateString() + "|" + time;
+    if (reservedSlots.includes(slotKey)) {
+      Alert.alert("Heure déjà réservée", "Une autre personne a déjà réservé cette date et cette heure. Choisis une autre heure.");
+      return;
+    }
     if (activeCounts[day] >= DAILY_CAPACITY) {
       Alert.alert("Créneau complet", "Les 20 places sont prises. Choisis un autre jour.");
       return;
     }
     setActiveCounts(counts => counts.map((count, idx) => idx === day ? count + 1 : count));
+    setReservedSlots(slots => [...slots, slotKey]);
     setCode("TOV-" + Math.floor(100000 + Math.random() * 900000));
     setConfirmed(true);
   }
@@ -72,8 +79,11 @@ export default function App() {
     const nextDate = new Date(days[day].date);
     nextDate.setDate(nextDate.getDate() + 7);
     const nextIndex = days.findIndex(d => d.date.toDateString() === nextDate.toDateString());
-    if (nextIndex < 0 || days[nextIndex].closed || activeCounts[nextIndex] >= DAILY_CAPACITY) {
+    const currentKey = days[day].date.toDateString() + "|" + time;
+    const nextKey = nextIndex >= 0 ? days[nextIndex].date.toDateString() + "|" + time : "";
+    if (nextIndex < 0 || days[nextIndex].closed || activeCounts[nextIndex] >= DAILY_CAPACITY || reservedSlots.includes(nextKey)) {
       setActiveCounts(counts => counts.map((count, idx) => idx === day ? Math.max(0, count - 1) : count));
+      setReservedSlots(slots => slots.filter(slot => slot !== currentKey));
       setConfirmed(false);
       setTime("");
       setCode("");
@@ -81,12 +91,15 @@ export default function App() {
       return;
     }
     setActiveCounts(counts => counts.map((count, idx) => idx === day ? Math.max(0, count - 1) : idx === nextIndex ? count + 1 : count));
+    setReservedSlots(slots => [...slots.filter(slot => slot !== currentKey), nextKey]);
     setDay(nextIndex);
     setRescheduled(true);
     Alert.alert("Rendez-vous reporté", "Même jour et même heure la semaine prochaine. L’ancien créneau est libéré.");
   }
   function finishAppointment() {
+    const completedKey = days[day].date.toDateString() + "|" + time;
     setActiveCounts(counts => counts.map((count, idx) => idx === day ? Math.max(0, count - 1) : count));
+    setReservedSlots(slots => slots.filter(slot => slot !== completedKey));
     setConfirmed(false);
     setRescheduled(false);
     setTime("");
@@ -119,6 +132,7 @@ export default function App() {
             <View style={s.notice}><Text style={s.noticeText}>Aucun paiement réel n’a été effectué. La notification de Tovery et le SMS sont simulés dans cette démo.</Text></View>
             <Pressable style={s.button} onPress={rescheduled ? finishAppointment : reportNextWeek}><Text style={s.buttonText}>{rescheduled ? "SIMULER LA FIN DU RENDEZ-VOUS" : "SIMULER L’ABSENCE ET REPORTER"}</Text></Pressable>
             <Text style={s.helper}>{rescheduled ? "Tovery marque le service terminé pour libérer cette place." : "Après l’heure du rendez-vous, le créneau est reporté la semaine suivante à la même heure. La place actuelle est libérée."}</Text>
+            <Pressable style={s.secondaryButton} onPress={reset}><Text style={s.secondaryButtonText}>TESTER UNE AUTRE RÉSERVATION</Text></Pressable>
           </View>
         ) : (
           <>
@@ -145,7 +159,7 @@ export default function App() {
                 </Pressable>
               ))}
             </ScrollView>
-            <Text style={s.helper}>Saisis une heure au format HH:MM entre 07:30 et {lastBookingTime(days[day].date)}.</Text>
+            <Text style={s.helper}>Saisis une heure au format HH:MM entre 07:30 et {lastBookingTime(days[day].date)}. Une seule réservation est possible par heure et par jour.</Text>
             <TextInput value={time} onChangeText={value => setTime(value.replace(/[^0-9:]/g, "").slice(0, 5))} placeholder="Ex. 18:45" placeholderTextColor="#777" keyboardType="numbers-and-punctuation" maxLength={5} style={s.input} />
 
             <View style={s.sectionHead}><Text style={s.sectionNo}>03</Text><Text style={s.sectionTitle}>Tes coordonnées</Text></View>
@@ -214,6 +228,8 @@ const s = StyleSheet.create({
   noticeText: { color: "#c6c0b3", fontSize: 11, lineHeight: 17 },
   button: { minHeight: 52, alignItems: "center", justifyContent: "center", marginTop: 16, paddingHorizontal: 12, borderRadius: 10, backgroundColor: GOLD },
   buttonText: { color: "#090909", fontSize: 11, fontWeight: "800", letterSpacing: 0.7, textAlign: "center" },
+  secondaryButton: { minHeight: 44, alignItems: "center", justifyContent: "center", marginTop: 10, paddingHorizontal: 12, borderWidth: 1, borderColor: "#555", borderRadius: 10 },
+  secondaryButtonText: { color: "#ddd", fontSize: 10, fontWeight: "700", letterSpacing: 0.5, textAlign: "center" },
   foot: { color: "#777", fontSize: 10, textAlign: "center", marginTop: 20 },
   success: { alignItems: "center", paddingTop: 28 },
   check: { color: GOLD, fontSize: 45, marginVertical: 15 },
