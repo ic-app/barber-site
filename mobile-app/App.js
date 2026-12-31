@@ -388,7 +388,7 @@ export default function App() {
             <View style={s.sectionHead}><Text style={s.sectionNo}>04</Text><Text style={s.sectionTitle}>Moyen de paiement</Text></View>
             <Text style={s.helper}>Choisis un opérateur pour voir le parcours de paiement simulé.</Text>
             <View style={s.providerGrid}>
-              {providers.map(p => <Pressable key={p} onPress={() => setProvider(p)} style={[s.provider, provider === p && s.providerOn]}><Text style={[s.providerText, provider === p && s.providerTextOn]}>{p}</Text></Pressable>)}
+              {providers.map(p => <Pressable key={p.name} accessibilityRole="button" accessibilityState={{ selected: provider === p.name }} onPress={() => setProvider(p.name)} style={[s.provider, provider === p.name && s.providerOn]}><Text style={[s.providerMarkText, { backgroundColor: p.color }]}>{p.mark}</Text><Text style={[s.providerText, provider === p.name && s.providerTextOn]}>{p.name}</Text></Pressable>)}
             </View>
             <View style={s.notice}><Text style={s.noticeText}>DÉMO — Aucun débit réel. Le tarif sera ajouté après validation des prix du salon.</Text></View>
             <Pressable style={s.button} onPress={confirmDemo}><Text style={s.buttonText}>SIMULER LE PAIEMENT ET RÉSERVER</Text></Pressable>
@@ -479,7 +479,8 @@ const s = StyleSheet.create({
   timeTextOn: { color: GOLD },
   input: { height: 48, paddingHorizontal: 13, marginBottom: 9, borderWidth: 1, borderColor: "#333", borderRadius: 9, color: "#fff", backgroundColor: "#111", fontSize: 13 },
   providerGrid: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 2 },
-  provider: { width: "48%", height: 43, alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: "#333", borderRadius: 9, backgroundColor: "#111" },
+  provider: { width: "48%", minHeight: 52, flexDirection: "row", alignItems: "center", justifyContent: "flex-start", gap: 9, paddingHorizontal: 10, borderWidth: 1, borderColor: "#333", borderRadius: 9, backgroundColor: "#111" },
+  providerMarkText: { width: 27, height: 27, borderRadius: 14, color: "#fff", fontSize: 12, fontWeight: "900", textAlign: "center", textAlignVertical: "center", paddingTop: 5 },
   providerOn: { borderColor: GOLD, backgroundColor: "#1d190e" },
   providerText: { color: "#bbb", fontSize: 12, fontWeight: "600" },
   providerTextOn: { color: GOLD },
