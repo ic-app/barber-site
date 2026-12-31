@@ -25,7 +25,8 @@
           "photosPermission": "TOVERY accède à tes photos pour publier les prestations du salon.",
           "microphonePermission": false
         }
-      ]
+      ],
+      "expo-notifications"
     ]
   }
 }
