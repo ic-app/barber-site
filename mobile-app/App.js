@@ -85,7 +85,7 @@ export default function App() {
               <Pressable key={item.id} onPress={() => setService(item.id)} style={[s.service, service === item.id && s.selected]}>
                 <View style={[s.radio, service === item.id && s.radioOn]}>{service === item.id && <View style={s.radioDot} />}</View>
                 <View style={{ flex: 1 }}><Text style={s.serviceName}>{item.name}</Text><Text style={s.serviceMeta}>{item.duration} · tarif à confirmer</Text></View>
-                <Text style={s.chevron}>›</Text>
+                
               </Pressable>
             ))}
 
