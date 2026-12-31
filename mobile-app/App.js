@@ -1,16 +1,16 @@
 import React, { useEffect, useMemo, useState } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { SafeAreaView, ScrollView, StatusBar, StyleSheet, Text, Pressable, View, TextInput, Alert, BackHandler, Linking } from "react-native";
+import { SafeAreaView, ScrollView, StatusBar, StyleSheet, Text, Pressable, View, TextInput, Alert, BackHandler, Linking, ImageBackground } from "react-native";
 
 const GOLD = "#d7b45a";
 const DAILY_CAPACITY = 20;
 const RESERVATIONS_KEY = "tovery.demo.reservations";
 const SETTINGS_KEY = "tovery.demo.settings";
 const services = [
-  { id: "coupe", name: "Coupe signature", duration: "30 min" },
-  { id: "barbe", name: "Taille de barbe", duration: "20 min" },
-  { id: "duo", name: "Coupe & barbe", duration: "50 min" },
-  { id: "beaute", name: "Soin beauté", duration: "45 min" }
+  { id: "coupe", name: "Coupe signature", duration: "30 min", image: "https://images.unsplash.com/photo-1590571420194-66d9c0cf4475?auto=format&fit=crop&w=500&q=80" },
+  { id: "barbe", name: "Taille de barbe", duration: "20 min", image: "https://images.unsplash.com/photo-1588349297539-6915a426001e?auto=format&fit=crop&w=500&q=80" },
+  { id: "duo", name: "Coupe & barbe", duration: "50 min", image: "https://images.unsplash.com/photo-1635531955929-91958b3b33ea?auto=format&fit=crop&w=500&q=80" },
+  { id: "beaute", name: "Soin beauté", duration: "45 min", image: "https://images.unsplash.com/photo-1590571420194-66d9c0cf4475?auto=format&fit=crop&w=500&q=80" }
 ];
 const providers = ["M-Pesa", "Orange Money", "Airtel Money", "Afrimoney"];
  function lastBookingTime(date) {
@@ -116,6 +116,22 @@ export default function App() {
     await saveReservations(savedReservations.map(booking => booking.code === item.code ? { ...booking, status } : booking));
   }
 
+  function addToCalendar() {
+    const start = new Date(days[day].date);
+    const [hour, minute] = time.split(":").map(Number);
+    start.setHours(hour, minute, 0, 0);
+    const selectedService = services.find(item => item.id === service);
+    const durationMinutes = Number.parseInt(selectedService?.duration || "30", 10);
+    const end = new Date(start.getTime() + durationMinutes * 60000);
+    const stamp = date => {
+      const pad = value => String(value).padStart(2, "0");
+      return date.getFullYear() + pad(date.getMonth() + 1) + pad(date.getDate()) + "T" + pad(date.getHours()) + pad(date.getMinutes()) + "00";
+    };
+    const details = "Code Tovery : " + code + " · " + selectedService?.name + " · " + phone;
+    const url = "https://calendar.google.com/calendar/render?action=TEMPLATE&text=" + encodeURIComponent("TOVERY · " + selectedService?.name) + "&dates=" + stamp(start) + "/" + stamp(end) + "&details=" + encodeURIComponent(details) + "&location=" + encodeURIComponent(salonProfile.address) + "&ctz=Africa/Kinshasa";
+    Linking.openURL(url).catch(() => Alert.alert("Calendrier indisponible", "Ouvre ce rendez-vous depuis le navigateur de ton téléphone."));
+  }
+
   async function confirmDemo() {
     if (!name.trim() || phone.trim().length < 9 || !time) {
       Alert.alert("Il manque une information", "Ajoute ton nom, ton numéro et choisis une heure.");
@@ -211,6 +227,9 @@ export default function App() {
 
         {!role ? (
           <View>
+            <ImageBackground source={{ uri: services[0].image }} style={s.welcomeHero} imageStyle={s.heroImage}>
+              <View style={s.heroShade}><Text style={s.heroEyebrow}>BARBER & BEAUTY · KINSHASA</Text><Text style={s.heroTitle}>L’allure se travaille.</Text><Text style={s.heroCopy}>Un geste précis. Une présence affirmée.</Text></View>
+            </ImageBackground>
             <Text style={s.kicker}>TOVERY · RÉSERVATION</Text>
             <Text style={s.title}>Bienvenue.</Text>
             <Text style={s.intro}>Choisis ton espace pour continuer.</Text>
@@ -313,6 +332,7 @@ export default function App() {
           </View>
         ) : confirmed ? (
           <View style={s.success}>
+            <View style={s.confirmBanner}><Text style={s.confirmEyebrow}>TOVERY · TON RENDEZ-VOUS</Text><Text style={s.confirmTitle}>C’est réservé.</Text><Text style={s.confirmCopy}>Garde ton code et présente-le au salon.</Text></View>
             <Text style={s.kicker}>RENDEZ-VOUS CONFIRMÉ</Text>
             <Text style={s.check}>✓</Text>
             <Text style={s.successTitle}>C’est réservé, {name.split(" ")[0]}.</Text>
@@ -323,6 +343,7 @@ export default function App() {
               <Text style={s.receiptLine}>{dayLabel(days[day].date)} · {time}</Text>
               <Text style={s.receiptLine}>{provider} · paiement simulé</Text>
             </View>
+            <Pressable style={s.calendarButton} onPress={addToCalendar}><Text style={s.calendarButtonText}>AJOUTER AU CALENDRIER</Text></Pressable>
             <View style={s.notice}><Text style={s.noticeText}>Aucun paiement réel n’a été effectué. La notification de Tovery et le SMS sont simulés dans cette démo.</Text></View>
             <Pressable style={s.button} onPress={rescheduled ? finishAppointment : reportNextWeek}><Text style={s.buttonText}>{rescheduled ? "SIMULER LA FIN DU RENDEZ-VOUS" : "SIMULER L’ABSENCE ET REPORTER"}</Text></Pressable>
             <Text style={s.helper}>{rescheduled ? "Tovery marque le service terminé pour libérer cette place." : "Après l’heure du rendez-vous, le créneau est reporté la semaine suivante à la même heure. La place actuelle est libérée."}</Text>
@@ -330,13 +351,17 @@ export default function App() {
           </View>
         ) : (
           <>
+            <ImageBackground source={{ uri: services.find(item => item.id === service)?.image }} style={s.bookingHero} imageStyle={s.heroImage}>
+              <View style={s.heroShade}><Text style={s.heroEyebrow}>TOVERY · LIMETE</Text><Text style={s.heroTitle}>Votre moment. Votre style.</Text><Text style={s.heroCopy}>Réserve ta prochaine expérience.</Text></View>
+            </ImageBackground>
             <Text style={s.kicker}>RÉSERVATION EN LIGNE</Text>
             <Text style={s.title}>Votre moment.{ "\n" }Votre style.</Text>
             <Text style={s.intro}>Choisis ton service et un créneau chez Tovery, à Limete Résidentiel.</Text>
 
             <View style={s.sectionHead}><Text style={s.sectionNo}>01</Text><Text style={s.sectionTitle}>Choisir un service</Text></View>
             {services.map(item => (
-              <Pressable key={item.id} onPress={() => setService(item.id)} style={[s.service, service === item.id && s.selected]}>
+              <Pressable key={item.id} accessibilityRole="button" accessibilityState={{ selected: service === item.id }} onPress={() => setService(item.id)} style={[s.service, service === item.id && s.selected]}>
+                <ImageBackground source={{ uri: item.image }} style={s.serviceImage} imageStyle={s.serviceImageInner} />
                 <View style={[s.radio, service === item.id && s.radioOn]}>{service === item.id && <View style={s.radioDot} />}</View>
                 <View style={{ flex: 1 }}><Text style={s.serviceName}>{item.name}</Text><Text style={s.serviceMeta}>{item.duration} · {prices[item.id] ? prices[item.id] + " CDF" : "tarif à confirmer"}</Text></View>
                 
@@ -387,6 +412,13 @@ const s = StyleSheet.create({
   tabText: { color: "#999", fontSize: 9, fontWeight: "700", letterSpacing: 0.3 },
   tabTextOn: { color: GOLD },
   roleCard: { padding: 18, marginTop: 13, borderWidth: 1, borderColor: "#4b4228", borderRadius: 12, backgroundColor: "#15130d" },
+  welcomeHero: { height: 190, overflow: "hidden", justifyContent: "flex-end", marginBottom: 22, borderRadius: 16, borderWidth: 1, borderColor: "#4b4228" },
+  bookingHero: { height: 205, overflow: "hidden", justifyContent: "flex-end", marginBottom: 24, borderRadius: 16, borderWidth: 1, borderColor: "#4b4228" },
+  heroImage: { borderRadius: 16 },
+  heroShade: { flex: 1, justifyContent: "flex-end", padding: 18, backgroundColor: "rgba(5,5,5,0.52)" },
+  heroEyebrow: { color: GOLD, fontSize: 9, fontWeight: "800", letterSpacing: 1.8, marginBottom: 7 },
+  heroTitle: { color: "#fff", fontSize: 27, lineHeight: 31, fontWeight: "800", letterSpacing: -0.5 },
+  heroCopy: { color: "#eee", fontSize: 12, marginTop: 7 },
   roleEyebrow: { color: GOLD, fontSize: 8, fontWeight: "700", letterSpacing: 1.3 },
   roleTitle: { color: "#fff", fontSize: 18, fontWeight: "700", marginTop: 10 },
   roleCopy: { color: "#aaa", fontSize: 11, lineHeight: 17, marginTop: 6 },
@@ -422,7 +454,9 @@ const s = StyleSheet.create({
   sectionHead: { flexDirection: "row", alignItems: "center", gap: 11, marginTop: 26, marginBottom: 12 },
   sectionNo: { color: GOLD, fontSize: 10, fontWeight: "700" },
   sectionTitle: { color: "#fff", fontSize: 18, fontWeight: "700" },
-  service: { minHeight: 68, flexDirection: "row", alignItems: "center", gap: 12, paddingHorizontal: 13, marginBottom: 8, borderWidth: 1, borderColor: "#323232", borderRadius: 12, backgroundColor: "#111" },
+  service: { minHeight: 83, flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 9, marginBottom: 8, borderWidth: 1, borderColor: "#323232", borderRadius: 12, backgroundColor: "#111" },
+  serviceImage: { width: 58, height: 62 },
+  serviceImageInner: { borderRadius: 8 },
   selected: { borderColor: GOLD, backgroundColor: "#17150e" },
   radio: { width: 19, height: 19, borderRadius: 10, borderWidth: 1, borderColor: "#666", alignItems: "center", justifyContent: "center" },
   radioOn: { borderColor: GOLD },
@@ -456,7 +490,13 @@ const s = StyleSheet.create({
   secondaryButton: { minHeight: 44, alignItems: "center", justifyContent: "center", marginTop: 10, paddingHorizontal: 12, borderWidth: 1, borderColor: "#555", borderRadius: 10 },
   secondaryButtonText: { color: "#ddd", fontSize: 10, fontWeight: "700", letterSpacing: 0.5, textAlign: "center" },
   foot: { color: "#777", fontSize: 10, textAlign: "center", marginTop: 20 },
-  success: { alignItems: "center", paddingTop: 28 },
+  success: { alignItems: "center", paddingTop: 12 },
+  confirmBanner: { width: "100%", padding: 18, marginBottom: 20, borderRadius: 15, borderWidth: 1, borderColor: "#4b4228", backgroundColor: "#17150e" },
+  confirmEyebrow: { color: GOLD, fontSize: 9, fontWeight: "800", letterSpacing: 1.5 },
+  confirmTitle: { color: "#fff", fontSize: 26, fontWeight: "800", marginTop: 9 },
+  confirmCopy: { color: "#bbb", fontSize: 12, marginTop: 5 },
+  calendarButton: { width: "100%", minHeight: 48, alignItems: "center", justifyContent: "center", marginTop: 15, borderWidth: 1, borderColor: GOLD, borderRadius: 10, backgroundColor: "#17150e" },
+  calendarButtonText: { color: GOLD, fontSize: 11, fontWeight: "800", letterSpacing: 0.7 },
   check: { color: GOLD, fontSize: 45, marginVertical: 15 },
   successTitle: { color: "#fff", fontSize: 27, fontWeight: "700", textAlign: "center" },
   successCopy: { color: "#aaa", fontSize: 13, marginTop: 9, textAlign: "center" },
