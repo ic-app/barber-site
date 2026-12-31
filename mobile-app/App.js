@@ -12,7 +12,7 @@ const services = [
   { id: "duo", name: "Coupe & barbe", duration: "50 min", image: "https://images.unsplash.com/photo-1635531955929-91958b3b33ea?auto=format&fit=crop&w=500&q=80" },
   { id: "beaute", name: "Soin beauté", duration: "45 min", image: "https://images.unsplash.com/photo-1590571420194-66d9c0cf4475?auto=format&fit=crop&w=500&q=80" }
 ];
-const providers = ["M-Pesa", "Orange Money", "Airtel Money", "Afrimoney"];
+const providers = [{ name: "M-Pesa", mark: "M", color: "#168b51" }, { name: "Orange Money", mark: "O", color: "#f07820" }, { name: "Airtel Money", mark: "A", color: "#d92d35" }, { name: "Afrimoney", mark: "Af", color: "#287a52" }];
  function lastBookingTime(date) {
   if (date.getDay() === 5) return "20:30";
   if (date.getDay() === 6) return "21:00";
