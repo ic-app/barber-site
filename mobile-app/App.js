@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { SafeAreaView, ScrollView, StatusBar, StyleSheet, Text, Pressable, View, TextInput, Alert, BackHandler, Linking, ImageBackground } from "react-native";
+import { SafeAreaView, ScrollView, StatusBar, StyleSheet, Text, Pressable, View, TextInput, Alert, BackHandler, Linking, ImageBackground, Image } from "react-native";
 
 const GOLD = "#d7b45a";
 const DAILY_CAPACITY = 20;
@@ -12,7 +12,12 @@ const services = [
   { id: "duo", name: "Coupe & barbe", duration: "50 min", image: "https://images.unsplash.com/photo-1635531955929-91958b3b33ea?auto=format&fit=crop&w=500&q=80" },
   { id: "beaute", name: "Soin beauté", duration: "45 min", image: "https://images.unsplash.com/photo-1590571420194-66d9c0cf4475?auto=format&fit=crop&w=500&q=80" }
 ];
-const providers = [{ name: "M-Pesa", mark: "M", color: "#168b51" }, { name: "Orange Money", mark: "O", color: "#f07820" }, { name: "Airtel Money", mark: "A", color: "#d92d35" }, { name: "Afrimoney", mark: "Af", color: "#287a52" }];
+const providers = [
+  { name: "M-Pesa", logo: "https://safaricom-staging.scanad.com/corporate-upgrade/images/lifeimages/M-PESA-logo-2.png" },
+  { name: "Orange Money", logo: "https://nyesigiso.com/app/uploads/2025/10/Orange_Money-1024x683.png" },
+  { name: "Airtel Money", logo: "https://jacktembo.github.io/PaymentAssets/img/AIRTEL%20MONEY-p-500.png" },
+  { name: "Afrimoney", logo: "https://pbs.twimg.com/profile_images/1834585432111136768/KdqVOYmu_400x400.jpg" }
+];
  function lastBookingTime(date) {
   if (date.getDay() === 5) return "20:30";
   if (date.getDay() === 6) return "21:00";
@@ -388,7 +393,7 @@ export default function App() {
             <View style={s.sectionHead}><Text style={s.sectionNo}>04</Text><Text style={s.sectionTitle}>Moyen de paiement</Text></View>
             <Text style={s.helper}>Choisis un opérateur pour voir le parcours de paiement simulé.</Text>
             <View style={s.providerGrid}>
-              {providers.map(p => <Pressable key={p.name} accessibilityRole="button" accessibilityState={{ selected: provider === p.name }} onPress={() => setProvider(p.name)} style={[s.provider, provider === p.name && s.providerOn]}><Text style={[s.providerMarkText, { backgroundColor: p.color }]}>{p.mark}</Text><Text style={[s.providerText, provider === p.name && s.providerTextOn]}>{p.name}</Text></Pressable>)}
+              {providers.map(p => <Pressable key={p.name} accessibilityRole="button" accessibilityState={{ selected: provider === p.name }} onPress={() => setProvider(p.name)} style={[s.provider, provider === p.name && s.providerOn]}><View style={s.providerLogoWrap}><Image source={{ uri: p.logo }} style={s.providerLogo} resizeMode="contain" /></View><Text style={[s.providerText, provider === p.name && s.providerTextOn]}>{p.name}</Text></Pressable>)}
             </View>
             <View style={s.notice}><Text style={s.noticeText}>DÉMO — Aucun débit réel. Le tarif sera ajouté après validation des prix du salon.</Text></View>
             <Pressable style={s.button} onPress={confirmDemo}><Text style={s.buttonText}>SIMULER LE PAIEMENT ET RÉSERVER</Text></Pressable>
@@ -480,7 +485,8 @@ const s = StyleSheet.create({
   input: { height: 48, paddingHorizontal: 13, marginBottom: 9, borderWidth: 1, borderColor: "#333", borderRadius: 9, color: "#fff", backgroundColor: "#111", fontSize: 13 },
   providerGrid: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 2 },
   provider: { width: "48%", minHeight: 52, flexDirection: "row", alignItems: "center", justifyContent: "flex-start", gap: 9, paddingHorizontal: 10, borderWidth: 1, borderColor: "#333", borderRadius: 9, backgroundColor: "#111" },
-  providerMarkText: { width: 27, height: 27, borderRadius: 14, color: "#fff", fontSize: 12, fontWeight: "900", textAlign: "center", textAlignVertical: "center", paddingTop: 5 },
+  providerLogoWrap: { width: 44, height: 38, alignItems: "center", justifyContent: "center", borderRadius: 6, backgroundColor: "#fff", padding: 3 },
+  providerLogo: { width: "100%", height: "100%" },
   providerOn: { borderColor: GOLD, backgroundColor: "#1d190e" },
   providerText: { color: "#bbb", fontSize: 12, fontWeight: "600" },
   providerTextOn: { color: GOLD },
