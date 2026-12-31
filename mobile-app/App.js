@@ -1,11 +1,13 @@
 import React, { useEffect, useMemo, useState } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import * as ImagePicker from "expo-image-picker";
 import { SafeAreaView, ScrollView, StatusBar, StyleSheet, Text, Pressable, View, TextInput, Alert, BackHandler, Linking, ImageBackground, Image } from "react-native";
 
 const GOLD = "#d7b45a";
 const DAILY_CAPACITY = 20;
 const RESERVATIONS_KEY = "tovery.demo.reservations";
 const SETTINGS_KEY = "tovery.demo.settings";
+const GALLERY_KEY = "tovery.demo.published-gallery";
 const services = [
   { id: "coupe_degrade", name: "Coupe dégradée", duration: "30 min", image: "https://images.unsplash.com/photo-1590571420194-66d9c0cf4475?auto=format&fit=crop&w=500&q=80" },
   { id: "coupe_signature", name: "Coupe signature", duration: "30 min", image: "https://images.unsplash.com/photo-1590571420194-66d9c0cf4475?auto=format&fit=crop&w=500&q=80" },
@@ -60,7 +62,11 @@ export default function App() {
   const [showGallery, setShowGallery] = useState(false);
   const [role, setRole] = useState(null);
   const [adminView, setAdminView] = useState("dashboard");
-  const [prices, setPrices] = useState({ coupe_degrade: "", coupe_signature: "", coupe_barbe: "", barbe_sculptee: "", contours_precis: "", degrade_barbe: "", degrade_classique: "" });
+  const [publishedPhotos, setPublishedPhotos] = useState(galleryPhotos);
+  const [draftPhoto, setDraftPhoto] = useState(null);
+  const [draftTitle, setDraftTitle] = useState("");
+  const [draftService, setDraftService] = useState("coupe_degrade");
+  const [prices, setPrices] =({ coupe_degrade: "", coupe_signature: "", coupe_barbe: "", barbe_sculptee: "", contours_precis: "", degrade_barbe: "", degrade_classique: "" });
   const [salonProfile, setSalonProfile] = useState({
     phone: "0991254990",
     address: "12e Rue, n° 672A, Limete Résidentiel, Kinshasa",
@@ -71,6 +77,12 @@ export default function App() {
   useEffect(() => {
     AsyncStorage.getItem(RESERVATIONS_KEY).then(raw => {
       if (raw) setSavedReservations(JSON.parse(raw));
+    }).catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    AsyncStorage.getItem(GALLERY_KEY).then(raw => {
+      if (raw) setPublishedPhotos(JSON.parse(raw));
     }).catch(() => {});
   }, []);
 
@@ -112,6 +124,50 @@ export default function App() {
       Alert.alert("Réglages enregistrés", "Ces réglages sont gardés sur cet appareil pour la démo.");
     } catch {
       Alert.alert("Enregistrement impossible", "Les réglages n’ont pas pu être enregistrés.");
+    }
+  }
+
+  async function pickGalleryPhoto() {
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ["images"],
+      allowsEditing: true,
+      quality: 0.65,
+      base64: true
+    });
+    if (result.canceled || !result.assets?.[0]) return;
+    const asset = result.assets[0];
+    const uri = asset.base64
+      ? "data:" + (asset.mimeType || "image/jpeg") + ";base64," + asset.base64
+      : asset.uri;
+    setDraftPhoto({ uri });
+    setDraftTitle("Nouvelle prestation");
+    setDraftService(service);
+  }
+
+  async function publishGalleryPhoto() {
+    if (!draftPhoto || !draftTitle.trim()) {
+      Alert.alert("Photo incomplète", "Choisis une photo et écris son nom avant de publier.");
+      return;
+    }
+    const next = [{ id: "published-" + Date.now(), title: draftTitle.trim(), service: draftService, uri: draftPhoto.uri, userUploaded: true }, ...publishedPhotos];
+    try {
+      await AsyncStorage.setItem(GALLERY_KEY, JSON.stringify(next));
+      setPublishedPhotos(next);
+      setDraftPhoto(null);
+      setDraftTitle("");
+      Alert.alert("Photo publiée", "Elle est maintenant visible dans la galerie client de cette démo.");
+    } catch {
+      Alert.alert("Publication impossible", "La photo est trop volumineuse pour le stockage local de la démo. Essaie une image plus petite.");
+    }
+  }
+
+  async function removePublishedPhoto(item) {
+    const next = publishedPhotos.filter(photo => photo.id !== item.id);
+    try {
+      await AsyncStorage.setItem(GALLERY_KEY, JSON.stringify(next));
+      setPublishedPhotos(next);
+    } catch {
+      Alert.alert("Action impossible", "La galerie n’a pas pu être mise à jour.");
     }
   }
 
@@ -262,6 +318,7 @@ export default function App() {
             <View style={s.tabs}>
               <Pressable onPress={() => setAdminView("dashboard")} style={[s.tab, adminView === "dashboard" && s.tabOn]}><Text style={[s.tabText, adminView === "dashboard" && s.tabTextOn]}>ACCUEIL</Text></Pressable>
               <Pressable onPress={() => setAdminView("calendar")} style={[s.tab, adminView === "calendar" && s.tabOn]}><Text style={[s.tabText, adminView === "calendar" && s.tabTextOn]}>AGENDA</Text></Pressable>
+              <Pressable onPress={() => setAdminView("photos")} style={[s.tab, adminView === "photos" && s.tabOn]}><Text style={[s.tabText, adminView === "photos" && s.tabTextOn]}>PHOTOS</Text></Pressable>
               <Pressable onPress={() => setAdminView("settings")} style={[s.tab, adminView === "settings" && s.tabOn]}><Text style={[s.tabText, adminView === "settings" && s.tabTextOn]}>RÉGLAGES</Text></Pressable>
             </View>
             {adminView === "dashboard" ? (
@@ -292,6 +349,31 @@ export default function App() {
                   </View>;
                 })}
               </>
+            ) : adminView === "photos" ? (
+              <>
+                <Text style={s.sectionTitle}>Publier une prestation</Text>
+                <Text style={s.helper}>Choisis une photo, donne-lui un nom et associe-la à un service. Elle sera ajoutée à la galerie client sur ce téléphone.</Text>
+                <Pressable style={s.button} onPress={pickGalleryPhoto}><Text style={s.buttonText}>{draftPhoto ? "CHOISIR UNE AUTRE PHOTO" : "CHOISIR UNE PHOTO DU TÉLÉPHONE"}</Text></Pressable>
+                {draftPhoto ? (
+                  <View style={s.photoDraft}>
+                    <Image source={{ uri: draftPhoto.uri }} style={s.photoPreview} resizeMode="cover" />
+                    <Text style={s.settingLabel}>Nom de la prestation</Text>
+                    <TextInput value={draftTitle} onChangeText={setDraftTitle} placeholder="Ex. Dégradé avec contours" placeholderTextColor="#777" style={s.input} />
+                    <Text style={s.settingLabel}>Associer au service</Text>
+                    <View style={s.serviceChoices}>{services.map(item => <Pressable key={item.id} onPress={() => setDraftService(item.id)} style={[s.serviceChoice, draftService === item.id && s.serviceChoiceOn]}><Text style={[s.serviceChoiceText, draftService === item.id && s.serviceChoiceTextOn]}>{item.name}</Text></Pressable>)}</View>
+                    <Pressable style={s.button} onPress={publishGalleryPhoto}><Text style={s.buttonText}>PUBLIER DANS LA GALERIE CLIENT</Text></Pressable>
+                  </View>
+                ) : null}
+                <Text style={[s.sectionTitle, { marginTop: 24 }]}>Photos visibles côté client ({publishedPhotos.length})</Text>
+                {publishedPhotos.map(item => (
+                  <View key={item.id} style={s.publishedPhotoCard}>
+                    <Image source={{ uri: item.uri }} style={s.publishedPhotoThumb} resizeMode="cover" />
+                    <View style={{ flex: 1 }}><Text style={s.serviceName}>{item.title}</Text><Text style={s.serviceMeta}>{services.find(entry => entry.id === item.service)?.name || "Service"}</Text></View>
+                    {item.userUploaded ? <Pressable onPress={() => removePublishedPhoto(item)} style={s.smallAction}><Text style={s.smallActionText}>RETIRER</Text></Pressable> : null}
+                  </View>
+                ))}
+                <View style={s.notice}><Text style={s.noticeText}>Mode démo local : cette publication n’est pas encore synchronisée sur les téléphones des autres clients.</Text></View>
+              </>
             ) : (
               <>
                 <Text style={s.sectionTitle}>Services et tarifs</Text>
@@ -321,7 +403,7 @@ export default function App() {
                 <Text style={s.title}>Nos prestations.</Text>
                 <Text style={s.intro}>Choisis un style pour continuer ta réservation. Les photos sont des visuels de démonstration.</Text>
                 <View style={s.galleryGrid}>
-                  {galleryPhotos.map(photo => {
+                  {publishedPhotos.map(photo => {
                     const item = services.find(serviceItem => serviceItem.id === photo.service);
                     return <Pressable key={photo.id} accessibilityRole="button" onPress={() => { setService(photo.service); setShowGallery(false); setShowReservations(false); setShowSalon(false); }} style={s.galleryCard}>
                       <ImageBackground source={{ uri: photo.uri }} style={s.galleryImage} imageStyle={s.galleryImageInner}>
@@ -378,7 +460,7 @@ export default function App() {
           </View>
         ) : (
           <>
-            <ImageBackground source={{ uri: galleryPhotos.find(photo => photo.service === service)?.uri || services.find(item => item.id === service)?.image }} style={s.bookingHero} imageStyle={s.heroImage}>
+            <ImageBackground source={{ uri: publishedPhotos.find(photo => photo.service === service)?.uri || services.find(item => item.id === service)?.image }} style={s.bookingHero} imageStyle={s.heroImage}>
               <View style={s.heroShade}><Text style={s.heroEyebrow}>TOVERY · LIMETE</Text><Text style={s.heroTitle}>Votre moment. Votre style.</Text><Text style={s.heroCopy}>Réserve ta prochaine expérience.</Text></View>
             </ImageBackground>
             <Text style={s.kicker}>RÉSERVATION EN LIGNE</Text>
@@ -388,7 +470,7 @@ export default function App() {
             <View style={s.sectionHead}><Text style={s.sectionNo}>01</Text><Text style={s.sectionTitle}>Choisir un service</Text></View>
             {services.map(item => (
               <Pressable key={item.id} accessibilityRole="button" accessibilityState={{ selected: service === item.id }} onPress={() => setService(item.id)} style={[s.service, service === item.id && s.selected]}>
-                <ImageBackground source={{ uri: galleryPhotos.find(photo => photo.service === item.id)?.uri || item.image }} style={s.serviceImage} imageStyle={s.serviceImageInner} />
+                <ImageBackground source={{ uri: publishedPhotos.find(photo => photo.service === item.id)?.uri || item.image }} style={s.serviceImage} imageStyle={s.serviceImageInner} />
                 <View style={[s.radio, service === item.id && s.radioOn]}>{service === item.id && <View style={s.radioDot} />}</View>
                 <View style={{ flex: 1 }}><Text style={s.serviceName}>{item.name}</Text><Text style={s.serviceMeta}>{item.duration} · {prices[item.id] ? prices[item.id] + " CDF" : "tarif à confirmer"}</Text></View>
                 
@@ -452,6 +534,15 @@ const s = StyleSheet.create({
   switchRole: { alignSelf: "flex-start", paddingVertical: 6, marginBottom: 14 },
   switchRoleText: { color: "#a99a75", fontSize: 8, fontWeight: "700", letterSpacing: 0.8 },
   galleryGrid: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: 12, marginTop: 4, marginBottom: 20 },
+  photoDraft: { padding: 13, marginTop: 13, borderWidth: 1, borderColor: "#4b4228", borderRadius: 12, backgroundColor: "#15130d" },
+  photoPreview: { width: "100%", height: 190, borderRadius: 9, backgroundColor: "#222" },
+  serviceChoices: { flexDirection: "row", flexWrap: "wrap", gap: 7, marginBottom: 10 },
+  serviceChoice: { paddingVertical: 8, paddingHorizontal: 10, borderWidth: 1, borderColor: "#444", borderRadius: 16 },
+  serviceChoiceOn: { borderColor: GOLD, backgroundColor: "#1d190e" },
+  serviceChoiceText: { color: "#bbb", fontSize: 10 },
+  serviceChoiceTextOn: { color: GOLD, fontWeight: "700" },
+  publishedPhotoCard: { flexDirection: "row", alignItems: "center", gap: 10, padding: 10, marginTop: 8, borderWidth: 1, borderColor: "#333", borderRadius: 10, backgroundColor: "#111" },
+  publishedPhotoThumb: { width: 54, height: 54, borderRadius: 7, backgroundColor: "#222" },
   galleryCard: { width: "48.5%", height: 192, overflow: "hidden", borderWidth: 1, borderColor: "#4b4228", borderRadius: 13, backgroundColor: "#111" },
   galleryImage: { flex: 1, justifyContent: "flex-end" },
   galleryImageInner: { borderRadius: 12 },
