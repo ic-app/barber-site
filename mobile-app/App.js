@@ -11,13 +11,18 @@ const services = [
 ];
 const providers = ["M-Pesa", "Orange Money", "Airtel Money", "Afrimoney"];
 const times = ["08:00", "09:30", "11:00", "13:30", "15:00", "17:30"];
+function lastBookingTime(date) {
+  if (date.getDay() === 5) return "20:30";
+  if (date.getDay() === 6) return "21:00";
+  return "19:30";
+}
 
 function dayLabel(date) {
   return date.toLocaleDateString("fr-FR", { weekday: "short", day: "numeric", month: "short" });
 }
 function getDays() {
   const result = [];
-  for (let i = 0; result.length < 7; i++) {
+  for (let i = 0; result.length < 21; i++) {
     const d = new Date();
     d.setDate(d.getDate() + i);
     result.push({ date: d, closed: d.getDay() === 0 });
@@ -35,7 +40,20 @@ export default function App() {
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [confirmed, setConfirmed] = useState(false);
+  const [rescheduled, setRescheduled] = useState(false);
   const [code, setCode] = useState("");
+  const dayTimes = useMemo(() => {
+    const selected = days[day];
+    if (!selected || selected.closed) return [];
+    const cutoff = lastBookingTime(selected.date);
+    const list = [...times.filter(t => t < cutoff), cutoff];
+    const now = new Date();
+    if (selected.date.toDateString() === now.toDateString()) {
+      const current = now.toTimeString().slice(0, 5);
+      return list.filter(t => t > current);
+    }
+    return list;
+  }, [days, day]);
 
   function confirmDemo() {
     if (!name.trim() || phone.trim().length < 9 || !time) {
@@ -52,12 +70,31 @@ export default function App() {
   }
   function reset() {
     setConfirmed(false);
+    setRescheduled(false);
     setTime("");
     setCode("");
+  }
+  function reportNextWeek() {
+    const nextDate = new Date(days[day].date);
+    nextDate.setDate(nextDate.getDate() + 7);
+    const nextIndex = days.findIndex(d => d.date.toDateString() === nextDate.toDateString());
+    if (nextIndex < 0 || days[nextIndex].closed || activeCounts[nextIndex] >= DAILY_CAPACITY) {
+      setActiveCounts(counts => counts.map((count, idx) => idx === day ? Math.max(0, count - 1) : count));
+      setConfirmed(false);
+      setTime("");
+      setCode("");
+      Alert.alert("Créneau libéré", "Le créneau est libéré. Le même horaire la semaine prochaine est complet; le client devra choisir un autre créneau.");
+      return;
+    }
+    setActiveCounts(counts => counts.map((count, idx) => idx === day ? Math.max(0, count - 1) : idx === nextIndex ? count + 1 : count));
+    setDay(nextIndex);
+    setRescheduled(true);
+    Alert.alert("Rendez-vous reporté", "Même jour et même heure la semaine prochaine. L’ancien créneau est libéré.");
   }
   function finishAppointment() {
     setActiveCounts(counts => counts.map((count, idx) => idx === day ? Math.max(0, count - 1) : count));
     setConfirmed(false);
+    setRescheduled(false);
     setTime("");
     setCode("");
     Alert.alert("Place libérée", "Tovery a terminé ce rendez-vous. Une place est de nouveau disponible pour ce jour.");
@@ -78,7 +115,7 @@ export default function App() {
             <Text style={s.kicker}>RENDEZ-VOUS CONFIRMÉ</Text>
             <Text style={s.check}>✓</Text>
             <Text style={s.successTitle}>C’est réservé, {name.split(" ")[0]}.</Text>
-            <Text style={s.successCopy}>Voici ton code à présenter au salon.</Text>
+            <Text style={s.successCopy}>{rescheduled ? "Rendez-vous reporté au même jour et à la même heure la semaine prochaine." : "Voici ton code à présenter au salon."}</Text>
             <View style={s.codeBox}><Text style={s.codeLabel}>CODE DE VALIDATION</Text><Text style={s.code}>{code}</Text></View>
             <View style={s.receipt}>
               <Text style={s.receiptLine}>{services.find(x => x.id === service)?.name}</Text>
@@ -86,8 +123,8 @@ export default function App() {
               <Text style={s.receiptLine}>{provider} · paiement simulé</Text>
             </View>
             <View style={s.notice}><Text style={s.noticeText}>Aucun paiement réel n’a été effectué. La notification de Tovery et le SMS sont simulés dans cette démo.</Text></View>
-            <Pressable style={s.button} onPress={finishAppointment}><Text style={s.buttonText}>SIMULER LA FIN DU RENDEZ-VOUS</Text></Pressable>
-            <Text style={s.helper}>Tovery marque le service terminé pour libérer une place.</Text>
+            <Pressable style={s.button} onPress={rescheduled ? finishAppointment : reportNextWeek}><Text style={s.buttonText}>{rescheduled ? "SIMULER LA FIN DU RENDEZ-VOUS" : "SIMULER L’ABSENCE ET REPORTER"}</Text></Pressable>
+            <Text style={s.helper}>{rescheduled ? "Tovery marque le service terminé pour libérer cette place." : "Après l’heure du rendez-vous, le créneau est reporté la semaine suivante à la même heure. La place actuelle est libérée."}</Text>
           </View>
         ) : (
           <>
@@ -105,7 +142,7 @@ export default function App() {
             ))}
 
             <View style={s.sectionHead}><Text style={s.sectionNo}>02</Text><Text style={s.sectionTitle}>Date et heure</Text></View>
-            <Text style={s.helper}>{activeCounts[day]}/20 places prises ce jour. À 20, la journée est complète. Tovery libère une place quand le rendez-vous est terminé.</Text>
+            <Text style={s.helper}>{activeCounts[day]}/20 places prises. Réservation possible jusqu’à {lastBookingTime(days[day].date)}. Le dimanche, le salon est fermé.</Text>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={s.days}>
               {days.map((d, idx) => (
                 <Pressable disabled={d.closed || activeCounts[idx] >= DAILY_CAPACITY} key={idx} onPress={() => { setDay(idx); setTime(""); }} style={[s.day, day === idx && s.dayOn, (d.closed || activeCounts[idx] >= DAILY_CAPACITY) && s.dayFull]}>
@@ -115,7 +152,7 @@ export default function App() {
               ))}
             </ScrollView>
             <View style={s.timeGrid}>
-              {times.map(t => <Pressable key={t} onPress={() => setTime(t)} style={[s.time, time === t && s.timeOn]}><Text style={[s.timeText, time === t && s.timeTextOn]}>{t}</Text></Pressable>)}
+              {dayTimes.map(t => <Pressable key={t} onPress={() => setTime(t)} style={[s.time, time === t && s.timeOn]}><Text style={[s.timeText, time === t && s.timeTextOn]}>{t}</Text></Pressable>)}
             </View>
 
             <View style={s.sectionHead}><Text style={s.sectionNo}>03</Text><Text style={s.sectionTitle}>Tes coordonnées</Text></View>
