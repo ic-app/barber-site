@@ -17,3 +17,15 @@ npx expo start --tunnel
 5. Scanner le QR code avec Expo Go. Sur iPhone, ouvrir le QR avec l’appareil photo, puis choisir Expo Go.
 
 Le créneau « aujourd’hui » est indiqué complet dans la démo pour montrer le blocage automatique; les jours suivants proposent des horaires fictifs. Les tarifs du salon restent à définir.
+
+
+## Installer comme une vraie application avec l’icône Tovery
+
+Un profil EAS est configuré dans `eas.json`. Depuis `mobile-app`, après connexion à un compte Expo :
+
+```sh
+npx eas-cli login
+npx eas-cli build --platform android --profile preview
+```
+
+Le résultat Android est un APK installable qui place l’icône Tovery sur l’écran d’accueil. Pour créer une version iPhone installable, lancer `npx eas-cli build --platform ios --profile preview`; la distribution iPhone nécessite les identifiants et certificats Apple adaptés. Ces builds sont des démonstrations; les paiements restent simulés.
