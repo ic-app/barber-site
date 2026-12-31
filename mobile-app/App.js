@@ -583,6 +583,7 @@ export default function App() {
               {providers.map(p => <Pressable key={p.name} accessibilityRole="button" accessibilityState={{ selected: provider === p.name }} onPress={() => setProvider(p.name)} style={[s.provider, provider === p.name && s.providerOn]}><View style={s.providerLogoWrap}><Image source={{ uri: p.logo }} style={s.providerLogo} resizeMode="contain" /></View><Text style={[s.providerText, provider === p.name && s.providerTextOn]}>{p.name}</Text></Pressable>)}
             </View>
             <View style={s.notice}><Text style={s.noticeText}>DÉMO — Aucun débit réel. Le tarif sera ajouté après validation des prix du salon.</Text></View>
+            <View style={s.notice}><Text style={s.noticeText}>Autorise les notifications pour recevoir un rappel une heure avant le rendez-vous. Après le passage au salon, un rappel hebdomadaire peut t’aider à revenir.</Text></View>
             <Pressable style={s.button} onPress={confirmDemo}><Text style={s.buttonText}>SIMULER LE PAIEMENT ET RÉSERVER</Text></Pressable>
             <Text style={s.foot}>Tovery · 12e Rue, n° 672A · Limete Résidentiel</Text>
           </>
