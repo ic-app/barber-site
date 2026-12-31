@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { SafeAreaView, ScrollView, StatusBar, StyleSheet, Text, Pressable, View, TextInput, Alert, BackHandler } from "react-native";
+import { SafeAreaView, ScrollView, StatusBar, StyleSheet, Text, Pressable, View, TextInput, Alert, BackHandler, Linking } from "react-native";
 
 const GOLD = "#d7b45a";
 const DAILY_CAPACITY = 20;
@@ -84,7 +84,7 @@ export default function App() {
       return true;
     });
     return () => subscription.remove();
-  }, [role, showReservations]);
+  }, [role, showReservations, showSalon]);
 
   async function saveReservations(next) {
     setSavedReservations(next);
@@ -288,8 +288,8 @@ export default function App() {
             {showSalon ? (
               <View>
                 <Text style={s.kicker}>TOVERY · KINSHASA</Text><Text style={s.title}>Le salon</Text>
-                <View style={s.adminSummary}><Text style={s.adminSummaryLabel}>ADRESSE</Text><Text style={s.adminSummaryValue}>{salonProfile.address}</Text><Text style={s.adminSummaryLabel}>TÉLÉPHONE</Text><Text style={s.adminSummaryValue}>{salonProfile.phone}</Text><Text style={s.adminSummaryLabel}>HORAIRES</Text><Text style={s.adminSummaryValue}>{salonProfile.hours}</Text></View>
-                <Pressable style={s.button} onPress={() => Alert.alert("Itinéraire", "L’ouverture de la carte sera activée dans la version connectée.")}><Text style={s.buttonText}>VOIR L’ITINÉRAIRE</Text></Pressable>
+                <View style={s.adminSummary}><Text style={s.adminSummaryLabel}>ADRESSE</Text><Text style={s.adminSummaryValue}>{salonProfile.address}</Text><Text style={s.adminSummaryLabel}>TÉLÉPHONE</Text><Pressable onPress={() => Linking.openURL("tel:" + salonProfile.phone)}><Text style={s.adminSummaryValue}>{salonProfile.phone} · APPELER</Text></Pressable><Text style={s.adminSummaryLabel}>HORAIRES</Text><Text style={s.adminSummaryValue}>{salonProfile.hours}</Text></View>
+                <Pressable style={s.button} onPress={() => Linking.openURL("https://maps.google.com/?q=" + encodeURIComponent(salonProfile.address))}><Text style={s.buttonText}>VOIR L’ITINÉRAIRE</Text></Pressable>
                 <View style={s.notice}><Text style={s.noticeText}>Paiement sécurisé et notifications automatiques : intégration à activer avec les comptes officiels du salon.</Text></View>
               </View>
             ) : showReservations ? (
