@@ -10,7 +10,7 @@ const services = [
   { id: "coupe", name: "Coupe signature", duration: "30 min", image: "https://images.unsplash.com/photo-1590571420194-66d9c0cf4475?auto=format&fit=crop&w=500&q=80" },
   { id: "barbe", name: "Taille de barbe", duration: "20 min", image: "https://images.unsplash.com/photo-1588349297539-6915a426001e?auto=format&fit=crop&w=500&q=80" },
   { id: "duo", name: "Coupe & barbe", duration: "50 min", image: "https://images.unsplash.com/photo-1635531955929-91958b3b33ea?auto=format&fit=crop&w=500&q=80" },
-  { id: "beaute", name: "Soin beauté", duration: "45 min", image: "https://images.unsplash.com/photo-1590571420194-66d9c0cf4475?auto=format&fit=crop&w=500&q=80" }
+  { id: "beaute", name: "Soin beauté", duration: "45 min", image: "https://images.unsplash.com/photo-1560066984-138dadb4c035?auto=format&fit=crop&w=500&q=80" }
 ];
 const providers = [
   { name: "M-Pesa", logo: "https://safaricom-staging.scanad.com/corporate-upgrade/images/lifeimages/M-PESA-logo-2.png" },
@@ -53,6 +53,7 @@ export default function App() {
   const [savedReservations, setSavedReservations] = useState([]);
   const [showReservations, setShowReservations] = useState(false);
   const [showSalon, setShowSalon] = useState(false);
+  const [showGallery, setShowGallery] = useState(false);
   const [role, setRole] = useState(null);
   const [adminView, setAdminView] = useState("dashboard");
   const [prices, setPrices] = useState({ coupe: "", barbe: "", duo: "", beaute: "" });
@@ -81,7 +82,7 @@ export default function App() {
   useEffect(() => {
     if (!role) return;
     const subscription = BackHandler.addEventListener("hardwareBackPress", () => {
-      if (role === "client" && (showReservations || showSalon)) { setShowReservations(false); setShowSalon(false); }
+      if (role === "client" && (showReservations || showSalon || showGallery)) { setShowReservations(false); setShowSalon(false); setShowGallery(false); }
       else {
         setRole(null);
         setShowReservations(false);
@@ -89,7 +90,7 @@ export default function App() {
       return true;
     });
     return () => subscription.remove();
-  }, [role, showReservations, showSalon]);
+  }, [role, showReservations, showSalon, showGallery]);
 
   async function saveReservations(next) {
     setSavedReservations(next);
@@ -224,7 +225,7 @@ export default function App() {
           <View style={s.logo}><Text style={s.logoT}>T</Text></View>
           <View style={{ flex: 1 }}><Text style={s.brand}>TOVERY</Text><Text style={s.subbrand}>BARBER & BEAUTY · KINSHASA</Text></View>
           {role ? <Pressable accessibilityRole="button" accessibilityLabel="Retour" style={s.headerBack} onPress={() => {
-            if (role === "client" && (showReservations || showSalon)) { setShowReservations(false); setShowSalon(false); }
+            if (role === "client" && (showReservations || showSalon || showGallery)) { setShowReservations(false); setShowSalon(false); setShowGallery(false); }
             else { setRole(null); setShowReservations(false); }
           }}><Text style={s.headerBackText}>RETOUR</Text></Pressable> : null}
           <View style={s.demoPill}><Text style={s.demoText}>DÉMO</Text></View>
@@ -238,7 +239,7 @@ export default function App() {
             <Text style={s.kicker}>TOVERY · RÉSERVATION</Text>
             <Text style={s.title}>Bienvenue.</Text>
             <Text style={s.intro}>Choisis ton espace pour continuer.</Text>
-            <Pressable style={s.roleCard} onPress={() => { setRole("client"); setShowReservations(false); }}>
+            <Pressable style={s.roleCard} onPress={() => { setRole("client"); setShowReservations(false); setShowSalon(false); setShowGallery(false); }}>
               <Text style={s.roleEyebrow}>POUR LES CLIENTS</Text>
               <Text style={s.roleTitle}>Réserver un rendez-vous</Text>
               <Text style={s.roleCopy}>Choisir un service, une date et garder son code.</Text>
@@ -304,12 +305,28 @@ export default function App() {
         ) : (
           <>
             <View style={s.tabs}>
-              <Pressable onPress={() => { setShowReservations(false); setShowSalon(false); }} style={[s.tab, !showReservations && !showSalon && s.tabOn]}><Text style={[s.tabText, !showReservations && !showSalon && s.tabTextOn]}>RÉSERVER</Text></Pressable>
-              <Pressable onPress={() => { setShowReservations(true); setShowSalon(false); }} style={[s.tab, showReservations && !showSalon && s.tabOn]}><Text style={[s.tabText, showReservations && !showSalon && s.tabTextOn]}>MES RDV ({savedReservations.length})</Text></Pressable>
-              <Pressable onPress={() => { setShowSalon(true); setShowReservations(false); }} style={[s.tab, showSalon && s.tabOn]}><Text style={[s.tabText, showSalon && s.tabTextOn]}>SALON</Text></Pressable>
+              <Pressable onPress={() => { setShowReservations(false); setShowSalon(false); setShowGallery(false); }} style={[s.tab, !showReservations && !showSalon && !showGallery && s.tabOn]}><Text style={[s.tabText, !showReservations && !showSalon && !showGallery && s.tabTextOn]}>RÉSERVER</Text></Pressable>
+              <Pressable onPress={() => { setShowReservations(true); setShowSalon(false); setShowGallery(false); }} style={[s.tab, showReservations && !showSalon && !showGallery && s.tabOn]}><Text style={[s.tabText, showReservations && !showSalon && !showGallery && s.tabTextOn]}>MES RDV</Text></Pressable>
+              <Pressable onPress={() => { setShowGallery(true); setShowReservations(false); setShowSalon(false); }} style={[s.tab, showGallery && s.tabOn]}><Text style={[s.tabText, showGallery && s.tabTextOn]}>GALERIE</Text></Pressable>
+              <Pressable onPress={() => { setShowSalon(true); setShowReservations(false); setShowGallery(false); }} style={[s.tab, showSalon && s.tabOn]}><Text style={[s.tabText, showSalon && s.tabTextOn]}>SALON</Text></Pressable>
             </View>
-            <Pressable style={s.switchRole} onPress={() => { setRole(null); setShowReservations(false); }}><Text style={s.switchRoleText}>QUITTER L’ESPACE CLIENT</Text></Pressable>
-            {showSalon ? (
+            <Pressable style={s.switchRole} onPress={() => { setRole(null); setShowReservations(false); setShowSalon(false); setShowGallery(false); }}><Text style={s.switchRoleText}>QUITTER L’ESPACE CLIENT</Text></Pressable>
+            {showGallery ? (
+              <View>
+                <Text style={s.kicker}>INSPIRATIONS TOVERY</Text>
+                <Text style={s.title}>Nos prestations.</Text>
+                <Text style={s.intro}>Choisis un style pour continuer ta réservation. Les photos sont des visuels de démonstration.</Text>
+                <View style={s.galleryGrid}>
+                  {services.map(item => (
+                    <Pressable key={item.id} accessibilityRole="button" onPress={() => { setService(item.id); setShowGallery(false); setShowReservations(false); setShowSalon(false); }} style={s.galleryCard}>
+                      <ImageBackground source={{ uri: item.image }} style={s.galleryImage} imageStyle={s.galleryImageInner}>
+                        <View style={s.galleryShade}><Text style={s.galleryName}>{item.name}</Text><Text style={s.galleryMeta}>{item.duration} · {prices[item.id] ? prices[item.id] + " CDF" : "tarif sur demande"}</Text><Text style={s.galleryCta}>CHOISIR CE SERVICE</Text></View>
+                      </ImageBackground>
+                    </Pressable>
+                  ))}
+                </View>
+              </View>
+            ) : showSalon ? (
               <View>
                 <Text style={s.kicker}>TOVERY · KINSHASA</Text><Text style={s.title}>Le salon</Text>
                 <View style={s.adminSummary}><Text style={s.adminSummaryLabel}>ADRESSE</Text><Text style={s.adminSummaryValue}>{salonProfile.address}</Text><Text style={s.adminSummaryLabel}>TÉLÉPHONE</Text><Pressable onPress={() => Linking.openURL("tel:" + salonProfile.phone)}><Text style={s.adminSummaryValue}>{salonProfile.phone} · APPELER</Text></Pressable><Text style={s.adminSummaryLabel}>HORAIRES</Text><Text style={s.adminSummaryValue}>{salonProfile.hours}</Text></View>
@@ -414,7 +431,7 @@ const s = StyleSheet.create({
   tabs: { flexDirection: "row", gap: 8, marginBottom: 24 },
   tab: { flex: 1, minHeight: 38, alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: "#333", borderRadius: 8, paddingHorizontal: 5 },
   tabOn: { borderColor: GOLD, backgroundColor: "#17150e" },
-  tabText: { color: "#999", fontSize: 9, fontWeight: "700", letterSpacing: 0.3 },
+  tabText: { color: "#999", fontSize: 8, fontWeight: "700", letterSpacing: 0.1 },
   tabTextOn: { color: GOLD },
   roleCard: { padding: 18, marginTop: 13, borderWidth: 1, borderColor: "#4b4228", borderRadius: 12, backgroundColor: "#15130d" },
   welcomeHero: { height: 190, overflow: "hidden", justifyContent: "flex-end", marginBottom: 22, borderRadius: 16, borderWidth: 1, borderColor: "#4b4228" },
@@ -429,6 +446,14 @@ const s = StyleSheet.create({
   roleCopy: { color: "#aaa", fontSize: 11, lineHeight: 17, marginTop: 6 },
   switchRole: { alignSelf: "flex-start", paddingVertical: 6, marginBottom: 14 },
   switchRoleText: { color: "#a99a75", fontSize: 8, fontWeight: "700", letterSpacing: 0.8 },
+  galleryGrid: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: 12, marginTop: 4, marginBottom: 20 },
+  galleryCard: { width: "48.5%", height: 192, overflow: "hidden", borderWidth: 1, borderColor: "#4b4228", borderRadius: 13, backgroundColor: "#111" },
+  galleryImage: { flex: 1, justifyContent: "flex-end" },
+  galleryImageInner: { borderRadius: 12 },
+  galleryShade: { padding: 10, backgroundColor: "rgba(5,5,5,0.68)" },
+  galleryName: { color: "#fff", fontSize: 13, fontWeight: "800" },
+  galleryMeta: { color: "#ddd", fontSize: 9, marginTop: 4 },
+  galleryCta: { color: GOLD, fontSize: 8, fontWeight: "800", letterSpacing: 0.5, marginTop: 8 },
   savedCard: { padding: 16, marginTop: 14, borderWidth: 1, borderColor: GOLD, borderRadius: 12, backgroundColor: "#15130d" },
   calendarDay: { padding: 12, marginTop: 9, borderWidth: 1, borderColor: "#333", borderRadius: 10, backgroundColor: "#111" },
   calendarDate: { color: GOLD, fontSize: 12, fontWeight: "700", marginBottom: 7, textTransform: "capitalize" },
