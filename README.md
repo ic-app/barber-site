@@ -9,6 +9,21 @@ Site vitrine responsive pour Tovery, barber shop à Limete Résidentiel, Kinshas
 - Horaires : lundi–jeudi 07:30–20:30, vendredi 07:30–21:30, samedi 07:30–22:00, dimanche fermé.
 - Tarifs indiqués **Sur demande**.
 
+
+## Application mobile Tovery
+
+Une démo Expo est disponible dans `mobile-app/`. Elle comprend maintenant :
+
+- des espaces client et salon séparés, avec navigation retour;
+- une maquette d’agenda salon sur 21 jours;
+- le réglage local des services, tarifs, horaires, adresse et téléphone;
+- l’historique de réservation client, avec demande de changement ou annulation;
+- des boutons de démonstration pour le rappel client et le paiement mobile.
+
+Les réservations, les prix et les réglages sont enregistrés localement sur l’appareil. Ils ne sont pas partagés entre les téléphones. L’espace Tovery n’a pas encore de véritable authentification; les paiements et SMS/WhatsApp sont simulés. Avant une utilisation réelle, il faut connecter une base de données, un service de connexion admin, un opérateur de paiement mobile et un fournisseur SMS/WhatsApp. Ne pas saisir de clés secrètes dans l’application.
+
+Pour lancer la démo : `cd mobile-app`, puis `npm install` et `npx expo start`.
+
 ## Fichiers
 
 - `index.html` : contenu, logo et photos d’ambiance.
