@@ -1,11 +1,22 @@
 {
   "expo": {
-    "name": "Tovery Démo",
+    "name": "TOVERY",
     "slug": "tovery-mobile-demo",
     "version": "1.0.0",
     "orientation": "portrait",
     "userInterfaceStyle": "dark",
-    "ios": { "supportsTablet": true, "bundleIdentifier": "cd.tovery.mobile.demo" },
-    "android": { "package": "cd.tovery.mobile.demo" }
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "cd.tovery.mobile.demo"
+    },
+    "android": {
+      "package": "cd.tovery.mobile.demo",
+      "adaptiveIcon": {
+        "foregroundImage": "https://raw.githubusercontent.com/ic-app/barber-site/main/logo%20tovery.jpeg",
+        "backgroundColor": "#090909"
+      }
+    },
+    "icon": "https://raw.githubusercontent.com/ic-app/barber-site/main/logo%20tovery.jpeg",
+    "backgroundColor": "#090909"
   }
 }
