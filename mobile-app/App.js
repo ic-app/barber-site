@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { SafeAreaView, ScrollView, StatusBar, StyleSheet, Text, Pressable, View, TextInput, Alert } from "react-native";
+import { SafeAreaView, ScrollView, StatusBar, StyleSheet, Text, Pressable, View, TextInput, Alert, BackHandler } from "react-native";
 
 const GOLD = "#d7b45a";
 const DAILY_CAPACITY = 20;
@@ -54,6 +54,19 @@ export default function App() {
       if (raw) setSavedReservations(JSON.parse(raw));
     }).catch(() => {});
   }, []);
+
+  useEffect(() => {
+    if (!role) return;
+    const subscription = BackHandler.addEventListener("hardwareBackPress", () => {
+      if (role === "client" && showReservations) setShowReservations(false);
+      else {
+        setRole(null);
+        setShowReservations(false);
+      }
+      return true;
+    });
+    return () => subscription.remove();
+  }, [role, showReservations]);
 
   async function saveReservations(next) {
     setSavedReservations(next);
@@ -150,6 +163,10 @@ export default function App() {
         <View style={s.top}>
           <View style={s.logo}><Text style={s.logoT}>T</Text></View>
           <View style={{ flex: 1 }}><Text style={s.brand}>TOVERY</Text><Text style={s.subbrand}>BARBER & BEAUTY · KINSHASA</Text></View>
+          {role ? <Pressable accessibilityRole="button" accessibilityLabel="Retour" style={s.headerBack} onPress={() => {
+            if (role === "client" && showReservations) setShowReservations(false);
+            else { setRole(null); setShowReservations(false); }
+          }}><Text style={s.headerBackText}>RETOUR</Text></Pressable> : null}
           <View style={s.demoPill}><Text style={s.demoText}>DÉMO</Text></View>
         </View>
 
@@ -308,6 +325,8 @@ const s = StyleSheet.create({
   brand: { color: "#fff", fontSize: 13, fontWeight: "800", letterSpacing: 3 },
   subbrand: { color: "#96928a", fontSize: 8, letterSpacing: 1.2, marginTop: 3 },
   demoPill: { borderWidth: 1, borderColor: GOLD, borderRadius: 20, paddingVertical: 6, paddingHorizontal: 10 },
+  headerBack: { borderWidth: 1, borderColor: "#4a4a4a", borderRadius: 18, paddingVertical: 7, paddingHorizontal: 10, marginRight: 2 },
+  headerBackText: { color: "#ddd", fontSize: 8, fontWeight: "700", letterSpacing: 0.5 },
   demoText: { color: GOLD, fontSize: 9, fontWeight: "800", letterSpacing: 1 },
   kicker: { color: GOLD, fontSize: 10, fontWeight: "700", letterSpacing: 2.3, marginBottom: 13 },
   title: { color: "#fff", fontSize: 43, lineHeight: 47, fontWeight: "700", letterSpacing: -1.5 },
