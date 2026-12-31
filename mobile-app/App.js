@@ -188,8 +188,10 @@ export default function App() {
     if (status === "Annulée") {
       if (dayIndex >= 0) setActiveCounts(counts => counts.map((count, idx) => idx === dayIndex ? Math.max(0, count - 1) : count));
       setReservedSlots(slots => slots.filter(slot => slot !== key));
+      await cancelNotification(item.notificationIds?.expiry);
+      await cancelNotification(item.notificationIds?.weekly);
     }
-    await saveReservations(savedReservations.map(booking => booking.code === item.code ? { ...booking, status } : booking));
+    await saveReservations(savedReservations.map(booking => booking.code === item.code ? { ...booking, status, ...(status === "Annulée" ? { notificationIds: { expiry: null, weekly: null } } : {}) } : booking));
   }
 
   function addToCalendar() {
@@ -300,7 +302,10 @@ export default function App() {
     const key = bookingDate.toDateString() + "|" + item.time;
     if (dayIndex >= 0) setActiveCounts(counts => counts.map((count, idx) => idx === dayIndex ? Math.max(0, count - 1) : count));
     setReservedSlots(slots => slots.filter(slot => slot !== key));
-    await saveReservations(savedReservations.map(booking => booking.code === item.code ? { ...booking, status: "Terminée" } : booking));
+    await cancelNotification(item.notificationIds?.expiry);
+    let weeklyNotificationId = null;
+    try { weeklyNotificationId = await scheduleWeeklyReturnReminder(item); } catch {}
+    await saveReservations(savedReservations.map(booking => booking.code === item.code ? { ...booking, status: "Terminée", notificationIds: { expiry: null, weekly: weeklyNotificationId } } : booking));
   }
   function reset() {
     setConfirmed(false);
@@ -317,7 +322,9 @@ export default function App() {
     if (nextIndex < 0 || days[nextIndex].closed || activeCounts[nextIndex] >= DAILY_CAPACITY || reservedSlots.includes(nextKey)) {
       setActiveCounts(counts => counts.map((count, idx) => idx === day ? Math.max(0, count - 1) : count));
       setReservedSlots(slots => slots.filter(slot => slot !== currentKey));
-      await saveReservations(savedReservations.map(item => item.code === code ? { ...item, status: "Annulée" } : item));
+      const cancelledBooking = savedReservations.find(item => item.code === code);
+      await cancelNotification(cancelledBooking?.notificationIds?.expiry);
+      await saveReservations(savedReservations.map(item => item.code === code ? { ...item, status: "Annulée", notificationIds: { expiry: null, weekly: item.notificationIds?.weekly || null } } : item));
       setConfirmed(false);
       setTime("");
       setCode("");
@@ -328,14 +335,24 @@ export default function App() {
     setReservedSlots(slots => [...slots.filter(slot => slot !== currentKey), nextKey]);
     setDay(nextIndex);
     setRescheduled(true);
-    await saveReservations(savedReservations.map(item => item.code === code ? { ...item, date: nextDate.toISOString(), status: "Reportée" } : item));
+    const currentBooking = savedReservations.find(item => item.code === code);
+    await cancelNotification(currentBooking?.notificationIds?.expiry);
+    let nextExpiryNotificationId = null;
+    try {
+      if (await requestNotificationPermission()) nextExpiryNotificationId = await scheduleExpiryReminder(nextDate.toISOString(), time, code);
+    } catch {}
+    await saveReservations(savedReservations.map(item => item.code === code ? { ...item, date: nextDate.toISOString(), notificationIds: { expiry: nextExpiryNotificationId, weekly: item.notificationIds?.weekly || null }, status: "Reportée" } : item));
     Alert.alert("Rendez-vous reporté", "Même jour et même heure la semaine prochaine. L’ancien créneau est libéré.");
   }
   async function finishAppointment() {
     const completedKey = days[day].date.toDateString() + "|" + time;
     setActiveCounts(counts => counts.map((count, idx) => idx === day ? Math.max(0, count - 1) : count));
     setReservedSlots(slots => slots.filter(slot => slot !== completedKey));
-    await saveReservations(savedReservations.map(item => item.code === code ? { ...item, status: "Terminée" } : item));
+    const finishedBooking = savedReservations.find(item => item.code === code);
+    await cancelNotification(finishedBooking?.notificationIds?.expiry);
+    let weeklyNotificationId = null;
+    try { if (finishedBooking) weeklyNotificationId = await scheduleWeeklyReturnReminder(finishedBooking); } catch {}
+    await saveReservations(savedReservations.map(item => item.code === code ? { ...item, status: "Terminée", notificationIds: { expiry: null, weekly: weeklyNotificationId } } : item));
     setConfirmed(false);
     setRescheduled(false);
     setTime("");
