@@ -252,6 +252,11 @@ export default function App() {
     Alert.alert("Merci pour ton avis", "Ton retour a été transmis au salon.");
   }
 
+  async function deleteBookingHistory(item) {
+    if (["Confirmée", "Reportée", "Changement demandé"].includes(item.status)) return;
+    await saveReservations(savedReservations.filter(booking => booking.code !== item.code));
+  }
+
   function addToCalendar() {
     const start = new Date(days[day].date);
     const [hour, minute] = time.split(":").map(Number);
@@ -596,6 +601,7 @@ export default function App() {
                   <TextInput style={s.rescheduleInput} value={rescheduleTime} onChangeText={setRescheduleTime} keyboardType="numbers-and-punctuation" placeholder="Ex. 14:30" placeholderTextColor="#777" maxLength={5} />
                   <View style={s.clientActions}><Pressable style={s.smallAction} onPress={() => setRescheduleCode(null)}><Text style={s.smallActionText}>GARDER L’ANCIEN HORAIRE</Text></Pressable><Pressable style={s.rescheduleSave} onPress={() => rescheduleClientBooking(item)}><Text style={s.rescheduleSaveText}>CONFIRMER LE REPORT</Text></Pressable></View>
                 </View> : null}
+                {!["Confirmée", "Reportée", "Changement demandé"].includes(item.status) ? <Pressable style={s.smallAction} onPress={() => Alert.alert("Supprimer de l’historique ?", "Ce rendez-vous sera retiré de cet appareil.", [{ text: "Garder", style: "cancel" }, { text: "Supprimer", style: "destructive", onPress: () => deleteBookingHistory(item) }])}><Text style={s.smallActionText}>SUPPRIMER DE L’HISTORIQUE</Text></Pressable> : null}
                 {item.status === "Terminée" ? <View style={s.reviewPanel}>
                   {item.review ? <>
                     <Text style={s.reviewHeading}>TON AVIS · {"★".repeat(item.review.rating)}{"☆".repeat(5 - item.review.rating)}</Text>
