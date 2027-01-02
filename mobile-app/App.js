@@ -74,6 +74,7 @@ export default function App() {
   const [showReservations, setShowReservations] = useState(false);
   const [showSalon, setShowSalon] = useState(false);
   const [showGallery, setShowGallery] = useState(false);
+  const [theme, setTheme] = useState("dark");
   const [role, setRole] = useState(null);
   const [adminView, setAdminView] = useState("dashboard");
   const [publishedPhotos, setPublishedPhotos] = useState(galleryPhotos);
@@ -88,6 +89,18 @@ export default function App() {
   });
   const adminBookings = savedReservations.filter(item => ["Confirmée", "Reportée", "Changement demandé"].includes(item.status));
   const clientReviews = savedReservations.filter(item => item.review);
+
+  useEffect(() => {
+    AsyncStorage.getItem("tovery.demo.theme").then(saved => { if (saved === "light" || saved === "dark") setTheme(saved); }).catch(() => {});
+  }, []);
+
+  async function toggleTheme() {
+    const next = theme === "dark" ? "light" : "dark";
+    setTheme(next);
+    try { await AsyncStorage.setItem("tovery.demo.theme", next); } catch {}
+  }
+
+  const s = theme === "light" ? lightStyles : darkStyles;
 
   useEffect(() => {
     AsyncStorage.getItem(RESERVATIONS_KEY).then(raw => {
@@ -425,7 +438,7 @@ export default function App() {
 
   return (
     <SafeAreaView style={s.safe}>
-      <StatusBar barStyle="light-content" backgroundColor="#090909" />
+      <StatusBar barStyle={theme === "light" ? "dark-content" : "light-content"} backgroundColor={theme === "light" ? "#f7f5f0" : "#090909"} />
       <ScrollView contentContainerStyle={s.page} keyboardShouldPersistTaps="handled">
         <View style={s.top}>
           <View style={s.logo}><Text style={s.logoT}>T</Text></View>
@@ -434,6 +447,7 @@ export default function App() {
             if (role === "client" && (showReservations || showSalon || showGallery)) { setShowReservations(false); setShowSalon(false); setShowGallery(false); }
             else { setRole(null); setShowReservations(false); }
           }}><Text style={s.headerBackText}>RETOUR</Text></Pressable> : null}
+          {role === "client" ? <Pressable accessibilityRole="button" accessibilityLabel={theme === "dark" ? "Activer le mode clair" : "Activer le mode sombre"} style={s.themeToggle} onPress={toggleTheme}><Text style={s.themeToggleText}>{theme === "dark" ? "☀ CLAIR" : "☾ SOMBRE"}</Text></Pressable> : null}
           <View style={s.demoPill}><Text style={s.demoText}>DÉMO</Text></View>
         </View>
 
@@ -690,7 +704,7 @@ export default function App() {
   );
 }
 
-const s = StyleSheet.create({
+const darkStyles = StyleSheet.create({
   safe: { flex: 1, backgroundColor: "#090909" },
   page: { paddingHorizontal: 22, paddingBottom: 42 },
   top: { height: 68, flexDirection: "row", alignItems: "center", gap: 12, borderBottomWidth: 1, borderBottomColor: "#292929", marginBottom: 15 },
@@ -765,6 +779,8 @@ const s = StyleSheet.create({
   logoT: { color: GOLD, fontSize: 23, fontWeight: "700" },
   brand: { color: "#fff", fontSize: 13, fontWeight: "800", letterSpacing: 3 },
   subbrand: { color: "#96928a", fontSize: 8, letterSpacing: 1.2, marginTop: 3 },
+  themeToggle: { borderWidth: 1, borderColor: "#777", borderRadius: 8, paddingHorizontal: 8, paddingVertical: 7 },
+  themeToggleText: { color: GOLD, fontSize: 9, fontWeight: "800" },
   demoPill: { borderWidth: 1, borderColor: GOLD, borderRadius: 20, paddingVertical: 6, paddingHorizontal: 10 },
   headerBack: { borderWidth: 1, borderColor: "#4a4a4a", borderRadius: 18, paddingVertical: 7, paddingHorizontal: 10, marginRight: 2 },
   headerBackText: { color: "#ddd", fontSize: 8, fontWeight: "700", letterSpacing: 0.5 },
@@ -828,4 +844,144 @@ const s = StyleSheet.create({
   code: { color: GOLD, fontSize: 32, fontWeight: "800", letterSpacing: 3, marginTop: 8 },
   receipt: { width: "100%", gap: 11, padding: 16, marginTop: 16, borderRadius: 10, backgroundColor: "#151515" },
   receiptLine: { color: "#ddd", fontSize: 12 },
+});
+
+const lightStyles = StyleSheet.create({
+  safe: { flex: 1, backgroundColor: "#f7f5f0" },
+  page: { paddingHorizontal: 22, paddingBottom: 42, backgroundColor: "#f7f5f0" },
+  top: { height: 68, flexDirection: "row", alignItems: "center", gap: 12, borderBottomWidth: 1, borderBottomColor: "#302e2a8cf", marginBottom: 15 },
+  tabs: { flexDirection: "row", gap: 8, marginBottom: 24 },
+  tab: { flex: 1, minHeight: 38, alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: "#d9d4ca", borderRadius: 8, paddingHorizontal: 5 },
+  tabOn: { borderColor: GOLD, backgroundColor: "#f2ead4" },
+  tabText: { color: "#68645d", fontSize: 8, fontWeight: "700", letterSpacing: 0.1 },
+  tabTextOn: { color: GOLD },
+  roleCard: { padding: 18, marginTop: 13, borderWidth: 1, borderColor: "#d7b45a", borderRadius: 12, backgroundColor: "#171614" },
+  welcomeHero: { height: 190, overflow: "hidden", justifyContent: "flex-end", marginBottom: 22, borderRadius: 16, borderWidth: 1, borderColor: "#d7b45a" },
+  bookingHero: { height: 205, overflow: "hidden", justifyContent: "flex-end", marginBottom: 24, borderRadius: 16, borderWidth: 1, borderColor: "#d7b45a" },
+  heroImage: { borderRadius: 16 },
+  heroShade: { flex: 1, justifyContent: "flex-end", padding: 18, backgroundColor: "rgba(5,5,5,0.52)" },
+  heroEyebrow: { color: GOLD, fontSize: 9, fontWeight: "800", letterSpacing: 1.8, marginBottom: 7 },
+  heroTitle: { color: "#171614", fontSize: 27, lineHeight: 31, fontWeight: "800", letterSpacing: -0.5 },
+  heroCopy: { color: "#1d1c19", fontSize: 12, marginTop: 7 },
+  roleEyebrow: { color: GOLD, fontSize: 8, fontWeight: "700", letterSpacing: 1.3 },
+  roleTitle: { color: "#171614", fontSize: 18, fontWeight: "700", marginTop: 10 },
+  roleCopy: { color: "#aaa", fontSize: 11, lineHeight: 17, marginTop: 6 },
+  switchRole: { alignSelf: "flex-start", paddingVertical: 6, marginBottom: 14 },
+  switchRoleText: { color: "#a99a75", fontSize: 8, fontWeight: "700", letterSpacing: 0.8 },
+  galleryGrid: { flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between", rowGap: 12, marginTop: 4, marginBottom: 20 },
+  photoDraft: { padding: 13, marginTop: 13, borderWidth: 1, borderColor: "#d7b45a", borderRadius: 12, backgroundColor: "#171614" },
+  photoPreview: { width: "100%", height: 190, borderRadius: 9, backgroundColor: "#222" },
+  serviceChoices: { flexDirection: "row", flexWrap: "wrap", gap: 7, marginBottom: 10 },
+  serviceChoice: { paddingVertical: 8, paddingHorizontal: 10, borderWidth: 1, borderColor: "#444", borderRadius: 16 },
+  serviceChoiceOn: { borderColor: GOLD, backgroundColor: "#1d190e" },
+  serviceChoiceText: { color: "#bbb", fontSize: 10 },
+  serviceChoiceTextOn: { color: GOLD, fontWeight: "700" },
+  publishedPhotoCard: { flexDirection: "row", alignItems: "center", gap: 10, padding: 10, marginTop: 8, borderWidth: 1, borderColor: "#d9d4ca", borderRadius: 10, backgroundColor: "#fff" },
+  publishedPhotoThumb: { width: 54, height: 54, borderRadius: 7, backgroundColor: "#222" },
+  galleryCard: { width: "48.5%", height: 192, overflow: "hidden", borderWidth: 1, borderColor: "#d7b45a", borderRadius: 13, backgroundColor: "#fff" },
+  galleryImage: { flex: 1, justifyContent: "flex-end" },
+  galleryImageInner: { borderRadius: 12 },
+  galleryShade: { padding: 10, backgroundColor: "rgba(5,5,5,0.68)" },
+  galleryName: { color: "#171614", fontSize: 13, fontWeight: "800" },
+  galleryMeta: { color: "#302e2a", fontSize: 9, marginTop: 4 },
+  galleryCta: { color: GOLD, fontSize: 8, fontWeight: "800", letterSpacing: 0.5, marginTop: 8 },
+  savedCard: { padding: 16, marginTop: 14, borderWidth: 1, borderColor: GOLD, borderRadius: 12, backgroundColor: "#171614" },
+  calendarDay: { padding: 12, marginTop: 9, borderWidth: 1, borderColor: "#d9d4ca", borderRadius: 10, backgroundColor: "#fff" },
+  calendarDate: { color: GOLD, fontSize: 12, fontWeight: "700", marginBottom: 7, textTransform: "capitalize" },
+  calendarEmpty: { color: "#6f6a61", fontSize: 11 },
+  settingLabel: { color: "#302e2a", fontSize: 12, marginBottom: 6, marginTop: 10 },
+  clientActions: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 12 },
+  smallAction: { borderWidth: 1, borderColor: "#b9b3a9", borderRadius: 8, padding: 9 },
+  smallActionText: { color: "#302e2a", fontSize: 9, fontWeight: "700" },
+  reschedulePanel: { marginTop: 15, padding: 12, borderRadius: 9, backgroundColor: "#fff", borderWidth: 1, borderColor: "#3c3525" },
+  rescheduleDays: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
+  rescheduleDay: { paddingHorizontal: 8, paddingVertical: 7, borderRadius: 7, borderWidth: 1, borderColor: "#444", marginBottom: 2 },
+  rescheduleDayOn: { backgroundColor: GOLD, borderColor: GOLD },
+  rescheduleDayClosed: { opacity: 0.35 },
+  rescheduleDayText: { color: "#302e2a", fontSize: 10, textTransform: "capitalize" },
+  rescheduleDayTextOn: { color: "#f7f5f0", fontWeight: "800" },
+  rescheduleInput: { minHeight: 42, color: "#171614", backgroundColor: "#f0ede7", borderWidth: 1, borderColor: "#d4cfc5", borderRadius: 8, paddingHorizontal: 12, fontSize: 15 },
+  rescheduleSave: { alignItems: "center", justifyContent: "center", paddingHorizontal: 13, paddingVertical: 11, marginTop: 10, borderRadius: 8, backgroundColor: GOLD },
+  rescheduleSaveText: { color: "#080808", fontSize: 10, fontWeight: "800" },
+  reviewPanel: { marginTop: 15, padding: 12, borderRadius: 9, backgroundColor: "#fff", borderWidth: 1, borderColor: "#3c3525" },
+  reviewHeading: { color: "#1d1c19", fontSize: 12, fontWeight: "700", marginBottom: 7 },
+  ratingRow: { flexDirection: "row", gap: 6, marginBottom: 9 },
+  ratingStar: { color: "#b9b3a9", fontSize: 27 },
+  ratingStarOn: { color: GOLD },
+  reviewInput: { minHeight: 75, color: "#171614", backgroundColor: "#f0ede7", borderWidth: 1, borderColor: "#d4cfc5", borderRadius: 8, paddingHorizontal: 12, paddingVertical: 10, textAlignVertical: "top", fontSize: 13, marginBottom: 3 },
+  savedCode: { color: GOLD, fontSize: 25, fontWeight: "800", letterSpacing: 2, marginTop: 6, marginBottom: 12 },
+  savedLine: { color: "#1d1c19", fontSize: 12, marginBottom: 7 },
+  savedStatus: { color: GOLD, fontSize: 9, fontWeight: "700", letterSpacing: 1, marginTop: 6 },
+  adminSummary: { padding: 15, gap: 7, marginVertical: 18, borderWidth: 1, borderColor: "#d7b45a", borderRadius: 11, backgroundColor: "#171614" },
+  adminSummaryLabel: { color: "#aaa08a", fontSize: 8, fontWeight: "700", letterSpacing: 1 },
+  adminSummaryValue: { color: "#171614", fontSize: 14, fontWeight: "700", marginBottom: 8 },
+  adminAction: { minHeight: 42, alignItems: "center", justifyContent: "center", marginTop: 12, paddingHorizontal: 8, borderRadius: 8, backgroundColor: GOLD },
+  adminActionText: { color: "#080808", fontSize: 9, fontWeight: "800", textAlign: "center" },
+  logo: { width: 40, height: 40, borderWidth: 1, borderColor: GOLD, borderRadius: 20, alignItems: "center", justifyContent: "center" },
+  logoT: { color: GOLD, fontSize: 23, fontWeight: "700" },
+  brand: { color: "#171614", fontSize: 13, fontWeight: "800", letterSpacing: 3 },
+  subbrand: { color: "#96928a", fontSize: 8, letterSpacing: 1.2, marginTop: 3 },
+  demoPill: { borderWidth: 1, borderColor: GOLD, borderRadius: 20, paddingVertical: 6, paddingHorizontal: 10 },
+  headerBack: { borderWidth: 1, borderColor: "#d4cfc5", borderRadius: 18, paddingVertical: 7, paddingHorizontal: 10, marginRight: 2 },
+  headerBackText: { color: "#302e2a", fontSize: 8, fontWeight: "700", letterSpacing: 0.5 },
+  demoText: { color: GOLD, fontSize: 9, fontWeight: "800", letterSpacing: 1 },
+  kicker: { color: GOLD, fontSize: 10, fontWeight: "700", letterSpacing: 2.3, marginBottom: 13 },
+  title: { color: "#171614", fontSize: 43, lineHeight: 47, fontWeight: "700", letterSpacing: -1.5 },
+  intro: { color: "#aaa", fontSize: 14, lineHeight: 21, marginTop: 12, marginBottom: 26 },
+  sectionHead: { flexDirection: "row", alignItems: "center", gap: 11, marginTop: 26, marginBottom: 12 },
+  sectionNo: { color: GOLD, fontSize: 10, fontWeight: "700" },
+  sectionTitle: { color: "#171614", fontSize: 18, fontWeight: "700" },
+  service: { minHeight: 83, flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 9, marginBottom: 8, borderWidth: 1, borderColor: "#323232", borderRadius: 12, backgroundColor: "#fff" },
+  serviceImage: { width: 58, height: 62 },
+  serviceImageInner: { borderRadius: 8 },
+  selected: { borderColor: GOLD, backgroundColor: "#f2ead4" },
+  radio: { width: 19, height: 19, borderRadius: 10, borderWidth: 1, borderColor: "#666", alignItems: "center", justifyContent: "center" },
+  radioOn: { borderColor: GOLD },
+  radioDot: { width: 9, height: 9, borderRadius: 5, backgroundColor: GOLD },
+  serviceName: { color: "#171614", fontSize: 14, fontWeight: "600" },
+  serviceMeta: { color: "#68645d", fontSize: 11, marginTop: 4 },
+  chevron: { color: GOLD, fontSize: 24 },
+  helper: { color: "#68645d", fontSize: 12, lineHeight: 18, marginBottom: 12 },
+  days: { gap: 8, paddingBottom: 4 },
+  day: { width: 91, minHeight: 57, justifyContent: "center", padding: 9, borderWidth: 1, borderColor: "#d9d4ca", borderRadius: 10, backgroundColor: "#fff" },
+  dayOn: { borderColor: GOLD, backgroundColor: "#1d190e" },
+  dayFull: { opacity: 0.42 },
+  dayText: { color: "#1d1c19", fontSize: 11, fontWeight: "600", textTransform: "capitalize" },
+  dayTextOn: { color: GOLD },
+  dayStatus: { color: "#6f6a61", fontSize: 8, marginTop: 5, letterSpacing: 1 },
+  timeGrid: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 12, padding: 10, borderWidth: 1, borderColor: "#d9d4ca", borderRadius: 10, backgroundColor: "#101010" },
+  time: { width: "31%", height: 40, alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: "#d9d4ca", borderRadius: 9, backgroundColor: "#fff" },
+  timeOn: { borderColor: GOLD, backgroundColor: "#1d190e" },
+  timeText: { color: "#1d1c19", fontSize: 12, fontWeight: "600" },
+  timeTextOn: { color: GOLD },
+  input: { height: 48, paddingHorizontal: 13, marginBottom: 9, borderWidth: 1, borderColor: "#d9d4ca", borderRadius: 9, color: "#171614", backgroundColor: "#fff", fontSize: 13 },
+  providerGrid: { flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 2 },
+  provider: { width: "48%", minHeight: 52, flexDirection: "row", alignItems: "center", justifyContent: "flex-start", gap: 9, paddingHorizontal: 10, borderWidth: 1, borderColor: "#d9d4ca", borderRadius: 9, backgroundColor: "#fff" },
+  providerLogoWrap: { width: 44, height: 38, alignItems: "center", justifyContent: "center", borderRadius: 6, backgroundColor: "#171614", padding: 3 },
+  providerLogo: { width: "100%", height: "100%" },
+  providerOn: { borderColor: GOLD, backgroundColor: "#1d190e" },
+  providerText: { color: "#bbb", fontSize: 12, fontWeight: "600" },
+  providerTextOn: { color: GOLD },
+  notice: { padding: 13, marginTop: 14, borderLeftWidth: 2, borderLeftColor: GOLD, backgroundColor: "#f2ead4" },
+  noticeText: { color: "#c6c0b3", fontSize: 11, lineHeight: 17 },
+  button: { minHeight: 52, alignItems: "center", justifyContent: "center", marginTop: 16, paddingHorizontal: 12, borderRadius: 10, backgroundColor: GOLD },
+  buttonText: { color: "#f7f5f0", fontSize: 11, fontWeight: "800", letterSpacing: 0.7, textAlign: "center" },
+  secondaryButton: { minHeight: 44, alignItems: "center", justifyContent: "center", marginTop: 10, paddingHorizontal: 12, borderWidth: 1, borderColor: "#b9b3a9", borderRadius: 10 },
+  secondaryButtonText: { color: "#302e2a", fontSize: 10, fontWeight: "700", letterSpacing: 0.5, textAlign: "center" },
+  foot: { color: "#777", fontSize: 10, textAlign: "center", marginTop: 20 },
+  success: { alignItems: "center", paddingTop: 12 },
+  confirmBanner: { width: "100%", padding: 18, marginBottom: 20, borderRadius: 15, borderWidth: 1, borderColor: "#d7b45a", backgroundColor: "#f2ead4" },
+  confirmEyebrow: { color: GOLD, fontSize: 9, fontWeight: "800", letterSpacing: 1.5 },
+  confirmTitle: { color: "#171614", fontSize: 26, fontWeight: "800", marginTop: 9 },
+  confirmCopy: { color: "#bbb", fontSize: 12, marginTop: 5 },
+  calendarButton: { width: "100%", minHeight: 48, alignItems: "center", justifyContent: "center", marginTop: 15, borderWidth: 1, borderColor: GOLD, borderRadius: 10, backgroundColor: "#f2ead4" },
+  calendarButtonText: { color: GOLD, fontSize: 11, fontWeight: "800", letterSpacing: 0.7 },
+  check: { color: GOLD, fontSize: 45, marginVertical: 15 },
+  successTitle: { color: "#171614", fontSize: 27, fontWeight: "700", textAlign: "center" },
+  successCopy: { color: "#aaa", fontSize: 13, marginTop: 9, textAlign: "center" },
+  codeBox: { width: "100%", alignItems: "center", padding: 22, marginTop: 25, borderWidth: 1, borderColor: GOLD, borderRadius: 13, backgroundColor: "#f2ead4" },
+  codeLabel: { color: "#b9ad8d", fontSize: 9, letterSpacing: 1.6 },
+  code: { color: GOLD, fontSize: 32, fontWeight: "800", letterSpacing: 3, marginTop: 8 },
+  receipt: { width: "100%", gap: 11, padding: 16, marginTop: 16, borderRadius: 10, backgroundColor: "#151515" },
+  receiptLine: { color: "#302e2a", fontSize: 12 },
 });
