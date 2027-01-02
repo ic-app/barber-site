@@ -447,7 +447,7 @@ export default function App() {
             if (role === "client" && (showReservations || showSalon || showGallery)) { setShowReservations(false); setShowSalon(false); setShowGallery(false); }
             else { setRole(null); setShowReservations(false); }
           }}><Text style={s.headerBackText}>RETOUR</Text></Pressable> : null}
-          {role === "client" ? <Pressable accessibilityRole="button" accessibilityLabel={theme === "dark" ? "Activer le mode clair" : "Activer le mode sombre"} style={s.themeToggle} onPress={toggleTheme}><Text style={s.themeToggleText}>{theme === "dark" ? "☀ CLAIR" : "☾ SOMBRE"}</Text></Pressable> : null}
+          <Pressable accessibilityRole="button" accessibilityLabel={theme === "dark" ? "Activer le mode clair" : "Activer le mode sombre"} style={s.themeToggle} onPress={toggleTheme}><Text style={s.themeToggleText}>{theme === "dark" ? "☀" : "☾"}</Text></Pressable>
           <View style={s.demoPill}><Text style={s.demoText}>DÉMO</Text></View>
         </View>
 
@@ -779,8 +779,8 @@ const darkStyles = StyleSheet.create({
   logoT: { color: GOLD, fontSize: 23, fontWeight: "700" },
   brand: { color: "#fff", fontSize: 13, fontWeight: "800", letterSpacing: 3 },
   subbrand: { color: "#96928a", fontSize: 8, letterSpacing: 1.2, marginTop: 3 },
-  themeToggle: { borderWidth: 1, borderColor: "#777", borderRadius: 8, paddingHorizontal: 8, paddingVertical: 7 },
-  themeToggleText: { color: GOLD, fontSize: 9, fontWeight: "800" },
+  themeToggle: { width: 34, height: 34, alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: "#777", borderRadius: 17 },
+  themeToggleText: { color: GOLD, fontSize: 17, fontWeight: "800" },
   demoPill: { borderWidth: 1, borderColor: GOLD, borderRadius: 20, paddingVertical: 6, paddingHorizontal: 10 },
   headerBack: { borderWidth: 1, borderColor: "#4a4a4a", borderRadius: 18, paddingVertical: 7, paddingHorizontal: 10, marginRight: 2 },
   headerBackText: { color: "#ddd", fontSize: 8, fontWeight: "700", letterSpacing: 0.5 },
@@ -847,8 +847,8 @@ const darkStyles = StyleSheet.create({
 });
 
 const lightStyles = StyleSheet.create({
-  themeToggle: { borderWidth: 1, borderColor: "#777", borderRadius: 8, paddingHorizontal: 8, paddingVertical: 7 },
-  themeToggleText: { color: GOLD, fontSize: 9, fontWeight: "800" },
+  themeToggle: { width: 34, height: 34, alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: "#777", borderRadius: 17 },
+  themeToggleText: { color: GOLD, fontSize: 17, fontWeight: "800" },
   safe: { flex: 1, backgroundColor: "#f7f5f0" },
   page: { paddingHorizontal: 22, paddingBottom: 42, backgroundColor: "#f7f5f0" },
   top: { height: 68, flexDirection: "row", alignItems: "center", gap: 12, borderBottomWidth: 1, borderBottomColor: "#ddd8cf", marginBottom: 15 },
@@ -923,8 +923,8 @@ const lightStyles = StyleSheet.create({
   logoT: { color: GOLD, fontSize: 23, fontWeight: "700" },
   brand: { color: "#171614", fontSize: 13, fontWeight: "800", letterSpacing: 3 },
   subbrand: { color: "#96928a", fontSize: 8, letterSpacing: 1.2, marginTop: 3 },
-  themeToggle: { borderWidth: 1, borderColor: "#777", borderRadius: 8, paddingHorizontal: 8, paddingVertical: 7 },
-  themeToggleText: { color: GOLD, fontSize: 9, fontWeight: "800" },
+  themeToggle: { width: 34, height: 34, alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: "#777", borderRadius: 17 },
+  themeToggleText: { color: GOLD, fontSize: 17, fontWeight: "800" },
   demoPill: { borderWidth: 1, borderColor: GOLD, borderRadius: 20, paddingVertical: 6, paddingHorizontal: 10 },
   headerBack: { borderWidth: 1, borderColor: "#d4cfc5", borderRadius: 18, paddingVertical: 7, paddingHorizontal: 10, marginRight: 2 },
   headerBackText: { color: "#302e2a", fontSize: 8, fontWeight: "700", letterSpacing: 0.5 },
