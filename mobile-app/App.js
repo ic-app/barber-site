@@ -447,7 +447,7 @@ export default function App() {
             if (role === "client" && (showReservations || showSalon || showGallery)) { setShowReservations(false); setShowSalon(false); setShowGallery(false); }
             else { setRole(null); setShowReservations(false); }
           }}><Text style={s.headerBackText}>RETOUR</Text></Pressable> : null}
-          <Pressable accessibilityRole="button" accessibilityLabel={theme === "dark" ? "Activer le mode clair" : "Activer le mode sombre"} style={s.themeToggle} onPress={toggleTheme}><Text style={s.themeToggleText}>{theme === "dark" ? "☀" : "☾"}</Text></Pressable>
+          {!role ? <Pressable accessibilityRole="button" accessibilityLabel={theme === "dark" ? "Activer le mode clair" : "Activer le mode sombre"} style={s.themeToggle} onPress={toggleTheme}><Text style={s.themeToggleText}>{theme === "dark" ? "☀" : "☾"}</Text></Pressable> : null}
           <View style={s.demoPill}><Text style={s.demoText}>DÉMO</Text></View>
         </View>
 
